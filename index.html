@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09151b" />
+    <title>Zigbee-Topologie</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">BOSCH SMART HOME · ZIGBEE</p>
+          <h1>Topologie im Blick</h1>
+          <p class="intro">Eine interaktive Cluster-Karte der Funkverbindungen. Jeder farbige Bereich zeigt einen eigenen Pfad zum Controller.</p>
+        </div>
+        <div class="source-card">
+          <form id="source-form" class="source-form">
+            <label for="source-url">JSON-Quelle</label>
+            <div class="source-row">
+              <input id="source-url" type="text" value="./zigbee_topology.json" spellcheck="false" />
+              <button type="submit" class="button button-primary">Laden</button>
+            </div>
+          </form>
+          <label class="file-picker" for="file-input">
+            <span>Datei auswählen</span>
+            <input id="file-input" type="file" accept="application/json,.json" />
+          </label>
+          <p id="source-status" class="source-status" role="status">Bereit zum Laden der Topologie.</p>
+        </div>
+      </header>
+
+      <section class="stat-grid" aria-label="Zusammenfassung">
+        <article class="stat-card"><span>Geräte</span><strong id="stat-nodes">–</strong></article>
+        <article class="stat-card"><span>Verbindungen</span><strong id="stat-edges">–</strong></article>
+        <article class="stat-card"><span>Cluster</span><strong id="stat-clusters">–</strong></article>
+        <article class="stat-card alert-card">
+          <span>Schlechte Pfade</span>
+          <strong id="stat-alerts">–</strong>
+          <ul id="stat-alerts-detail" class="weak-path-list" aria-label="Schlechte Verbindungen"></ul>
+        </article>
+      </section>
+
+      <section class="workspace" aria-label="Topologie">
+        <div class="graph-panel">
+          <div class="graph-toolbar">
+            <div>
+              <h2>Zigbee-Netzwerk</h2>
+            </div>
+            <div class="toolbar-actions">
+              <label class="search"><span class="sr-only">Gerät suchen</span><input id="search-input" type="search" placeholder="Gerät suchen …" /></label>
+              <button id="reset-view" type="button" class="button button-quiet">Ansicht zentrieren</button>
+            </div>
+          </div>
+
+          <div class="legend" aria-label="Legende">
+            <span><i class="legend-line good"></i>gut</span>
+            <span><i class="legend-line medium"></i>mittel</span>
+            <span><i class="legend-line bad"></i>schlecht</span>
+            <span><i class="legend-node"></i>Router / Verteiler</span>
+          </div>
+
+          <div id="graph-stage" class="graph-stage">
+            <svg id="topology" viewBox="0 0 2400 2000" role="img" aria-label="Interaktive Zigbee-Topologie; mit dem Mausrad zoomen und zum Verschieben ziehen.">
+              <defs>
+                <filter id="glow-good" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                <pattern id="dot-grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" /></pattern>
+              </defs>
+              <rect class="graph-background" x="0" y="0" width="2400" height="2000" />
+              <rect class="graph-grid" x="0" y="0" width="2400" height="2000" fill="url(#dot-grid)" />
+              <g id="graph-content"></g>
+            </svg>
+            <div id="empty-state" class="empty-state"><strong>Topologie wird geladen …</strong><span>Alternativ oben eine JSON-Datei auswählen.</span></div>
+          </div>
+          <p class="canvas-hint">Mausrad zum Zoomen · Ziehen zum Verschieben · Gerät anklicken für Details</p>
+        </div>
+
+        <aside class="details-panel" aria-live="polite">
+          <p class="eyebrow">AUSWAHL</p>
+          <div id="device-details" class="device-details">
+            <div class="detail-placeholder">
+              <div class="placeholder-icon">⌘</div>
+              <h2>Ein Gerät auswählen</h2>
+              <p>Klicke auf einen Knoten, um seine Verbindung und Nachbarn zu sehen.</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>

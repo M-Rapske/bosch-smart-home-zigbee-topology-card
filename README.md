@@ -1,13 +1,28 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/dark_logo.png">
+    <img src="images/logo.png" alt="Zigbee Topology Card" width="530">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS"></a>
+  <a href="https://github.com/M-Rapske/zigbee-topology-card/releases"><img src="https://img.shields.io/github/v/release/M-Rapske/zigbee-topology-card" alt="Release"></a>
+  <a href="https://github.com/M-Rapske/zigbee-topology-card/actions/workflows/validate.yml"><img src="https://github.com/M-Rapske/zigbee-topology-card/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT"></a>
+</p>
+
 # Zigbee Topology Card
 
 Eine interaktive Lovelace-Karte für Zigbee-Topologie-JSON-Dateien mit Clustern, Signalqualität, Gerätesuche, Zoom und passenden Home-Assistant-MDI-Icons.
 
 ## Installation über HACS
 
-1. Dieses Projekt in ein **öffentliches GitHub-Repository** mit dem Namen `zigbee-topology-card` hochladen.
-2. In Home Assistant: **HACS → Dashboard → ⋮ → Benutzerdefiniertes Repository**.
-3. Die GitHub-URL einfügen und als Kategorie **Dashboard** auswählen.
-4. Karte installieren und Home Assistant neu laden. Falls HACS die Ressource nicht automatisch registriert, unter **Einstellungen → Dashboards → Ressourcen** hinzufügen:
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M-Rapske&repository=zigbee-topology-card&category=plugin)
+
+1. In Home Assistant: **HACS → ⋮ → Benutzerdefinierte Repositories**.
+2. `https://github.com/M-Rapske/zigbee-topology-card` mit Typ **Dashboard** hinzufügen (oder den Button oben verwenden).
+3. **Zigbee Topology Card** herunterladen und die Seite neu laden. Falls HACS die Ressource nicht automatisch registriert, unter **Einstellungen → Dashboards → Ressourcen** hinzufügen:
 
    ```text
    /hacsfiles/zigbee-topology-card/zigbee-topology-card.js
@@ -15,12 +30,16 @@ Eine interaktive Lovelace-Karte für Zigbee-Topologie-JSON-Dateien mit Clustern,
 
    Typ: **JavaScript-Modul**.
 
+## Manuelle Installation
+
+`zigbee-topology-card.js` nach `/config/www/` kopieren und als Ressource `/local/zigbee-topology-card.js` (JavaScript-Modul) eintragen.
+
 ## Karten-Konfiguration
 
 ```yaml
 type: custom:zigbee-topology-card
 title: Zigbee-Topologie
-source: /local/bosch_shc/shc430a23_01KHS69W_zigbee_topology.json
+source: /local/zigbee_topology.json
 refresh_seconds: 60
 ```
 
@@ -34,6 +53,10 @@ refresh_seconds: 60
 - Suche: Geräte hervorheben
 - Bei wenig Platz reduziert sich die Karte auf die Topologieansicht.
 
-## Veröffentlichung
+## Vorschau ohne Home Assistant
 
-Die HACS-Struktur erfüllt die Anforderungen für ein Dashboard-Plugin: Die Datei `zigbee-topology-card.js` liegt im Repository-Stamm und stimmt mit dem Repository-Namen überein. Für die tatsächliche HACS-Installation muss das Repository öffentlich auf GitHub verfügbar sein.
+`index.html` zeigt die Topologie eigenständig im Browser an. Dazu die Seite über einen lokalen Webserver öffnen und eine JSON-Datei laden oder auswählen.
+
+## Lizenz
+
+[MIT](LICENSE)

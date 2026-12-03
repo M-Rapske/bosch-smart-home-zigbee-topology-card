@@ -1,4 +1,3 @@
-/* Zigbee Topology Card - a dependency-free Home Assistant Lovelace card. */
 const MDI = Object.freeze({
   homeAssistant: "M21.8 13H20v8h-7v-3.33l2.79-2.79l.71.12a2.1 2.1 0 1 0 0-4.2a2.1 2.1 0 0 0-2.1 2.1l.1.71l-1.5 1.52V9.65c.66-.36 1.1-1.05 1.1-1.85A2.1 2.1 0 0 0 12 5.7a2.1 2.1 0 0 0-2.1 2.1c0 .8.44 1.49 1.1 1.85v5.48l-1.5-1.52l.1-.71a2.1 2.1 0 0 0-2.1-2.1a2.1 2.1 0 0 0-2.1 2.1A2.1 2.1 0 0 0 7.5 15l.71-.12L11 17.67V21H4v-8H2.25c-.42 0-.83 0-.83-.21c.01-.22.43-.64.86-1.07L11 3c.33-.33.67-.67 1-.67s.67.34 1 .67l4 4V6h2v3l2.78 2.78c.4.4.81.81.82 1.02c0 .2-.4.2-.8.2M7.5 12a.9.9 0 0 1 .9.9a.9.9 0 0 1-.9.9a.9.9 0 0 1-.9-.9a.9.9 0 0 1 .9-.9m9 0c.5 0 .9.4.9.9s-.4.9-.9.9a.9.9 0 0 1-.9-.9a.9.9 0 0 1 .9-.9M12 6.9c.5 0 .9.4.9.9s-.4.9-.9.9a.9.9 0 0 1-.9-.9s-.9-.4-.9-.9s.4-.9.9-.9",
   powerPlug: "M16 7V3h-2v4h-4V3H8v4C7 7 6 8 6 9v5.5L9.5 18v3h5v-3l3.5-3.5V9c0-1-1-2-2-2",
@@ -13,7 +12,7 @@ const MDI = Object.freeze({
 });
 
 class ZigbeeTopologyCard extends HTMLElement {
-  static getStubConfig() { return { source: "/local/bosch_shc/shc430a23_01KHS69W_zigbee_topology.json", refresh_seconds: 60 }; }
+  static getStubConfig() { return { source: "/local/zigbee_topology.json", refresh_seconds: 60 }; }
 
   constructor() {
     super();
