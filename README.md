@@ -19,16 +19,23 @@
 
 Zeigt für **Bosch Smart Home**, welches Gerät über welches funkt und wie gut das Signal ist. Die Karte gehört zur Integration [boschshc-hass](https://github.com/tschamm/boschshc-hass) von tschamm und mosandlt.
 
-![Übersicht](images/screenshot.png)
+![Funkwege](images/screenshot.png)
+
+![Räume](images/screenshot-rooms.png)
 
 ## Funktionen
 
+- Umschaltbar zwischen **Funkwege** (wer funkt über wen) und **Räume** (was ist wo)
 - Baumansicht von der Zentrale über die Verteiler bis zum Gerät, auf schmalen Karten und Handys als Liste
 - Raum und Gerätetyp kommen automatisch aus Home Assistant
 - Gerät antippen: kompletter Weg zur Zentrale mit Signal je Abschnitt und schwächster Stelle
+- Vorher/Nachher: zeigt nach einer Messung, welches Signal und welcher Weg sich geändert hat
+- Hinweise auf schwache Batterien und nicht erreichbare Geräte
+- Vorsichtige Tipps bei schwachem Signal
 - Filter nach Signal, Suche nach Gerät oder Raum, Übersicht „Nur Verteiler“
 - Bewegte Punkte zeigen die Funkrichtung: je langsamer, desto schwächer das Signal
-- Hell und dunkel, Deutsch und Englisch, visueller Editor
+- Hell und dunkel, visueller Editor
+- Deutsch, Englisch, Französisch, Niederländisch, Italienisch und Spanisch
 
 ## Voraussetzungen
 
@@ -56,7 +63,8 @@ Mehr ist nicht nötig. Alle Optionen:
 | Option | Standard | Bedeutung |
 |---|---|---|
 | `title` | `Zigbee-Netz` | Überschrift |
-| `layout` | `auto` | `auto` oder `list` (immer als Liste) |
+| `view` | `routes` | Startansicht: `routes` (Funkwege) oder `rooms` (Räume) |
+| `layout` | `auto` | Funkwege: `auto` oder `list` (immer als Liste) |
 | `animation` | `all` | `all`, `selection` (nur ausgewähltes Gerät) oder `off` |
 | `controller` | – | Name des Bosch-Eintrags, nur bei mehreren Controllern |
 | `source` | – | Pfad zu einer JSON-Datei statt der direkten Abfrage |
@@ -67,9 +75,29 @@ Konfigurationen aus Version 1.0 mit `source` funktionieren weiter.
 ## Gut zu wissen
 
 - **Neue Messwerte:** Die Integration misst nur beim Start von Home Assistant. Über den Knopf oben rechts startest du eine neue Messung. Sie funkt jedes Gerät einzeln an und kostet Batteriegeräte etwas Energie, deshalb passiert das nie automatisch.
+- **Messzeit:** „Zuletzt hier gemessen“ steht nur bei Messungen, die über die Karte gestartet wurden. Die Integration liefert selbst keinen Zeitpunkt. Findet die Karte Werte aus einer anderen Messung, zeigt sie die Änderungen und wieder die Ladezeit.
+- **Gemerkter Stand:** Den letzten bekannten Weg jedes Geräts speichert die Karte in deinem Home-Assistant-Benutzer. So siehst du ihn auch, wenn ein Gerät einmal nicht antwortet.
+- **Räume:** Die Raumansicht erscheint, sobald Geräten in Home Assistant Räume zugewiesen sind.
+- **Tipps sind Vermutungen:** Bosch meldet nur gut, mittel oder schwach, keine genauen Funkwerte.
 - **„Unbekannt“ ist nicht gleich defekt:** Schlafende Batteriegeräte antworten oft nicht auf die Abfrage.
 - **Nur Zigbee:** Ältere 868-MHz-Geräte melden keinen Funkweg und erscheinen deshalb nicht.
 - **Datenschutz:** Die Integration legt bei jedem Laden eine Kopie unter `/local/bosch_shc/` ab. Dateien unter `/local/` sind in Home Assistant ohne Anmeldung abrufbar, auch die Gerätenamen darin.
+
+## Regelmäßig messen (optional)
+
+Häufiger als einmal pro Woche ist wegen der Batterien nicht zu empfehlen. Benötigt Home Assistant 2024.10 oder neuer:
+
+```yaml
+alias: Zigbee-Netz neu messen
+triggers:
+  - trigger: time
+    at: "03:00:00"
+conditions:
+  - condition: time
+    weekday: [sun]
+actions:
+  - action: bosch_shc.refresh_zigbee_routing
+```
 
 ## JSON-Format für `source`
 
@@ -103,7 +131,8 @@ type: custom:zigbee-topology-card
 | Option | Default | Meaning |
 |---|---|---|
 | `title` | `Zigbee network` | Heading |
-| `layout` | `auto` | `auto` or `list` (always a list) |
+| `view` | `routes` | Start view: `routes` or `rooms` |
+| `layout` | `auto` | Routes: `auto` or `list` (always a list) |
 | `animation` | `all` | `all`, `selection` (selected device only) or `off` |
 | `controller` | – | Name of the Bosch entry, only with several controllers |
 | `source` | – | Path to a JSON file instead of the direct query |
@@ -112,6 +141,10 @@ type: custom:zigbee-topology-card
 **Good to know**
 
 - The integration measures only when Home Assistant starts. The button at the top right starts a new measurement. It contacts every device by radio, which uses a little battery, so it never runs automatically.
+- “Last measured here” only appears for measurements started from the card, because the integration does not report a time.
+- After a measurement the card lists what changed. The last known route of each device is stored in your Home Assistant user.
+- The rooms view appears once devices have areas in Home Assistant.
+- Tips are hints only: Bosch reports good, medium or bad, no exact radio values.
 - “Unknown” does not mean broken: sleeping battery devices often do not answer.
 - Older 868 MHz devices report no route and are not shown.
 - On every load the integration stores a copy under `/local/bosch_shc/`. Home Assistant serves files under `/local/` without a login, including the device names in them.

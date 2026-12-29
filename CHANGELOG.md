@@ -8,9 +8,14 @@
 - Raum, Gerätetyp und Link zur Geräteseite aus Home Assistant
 - Weg zur Zentrale mit Signal je Abschnitt und schwächster Stelle
 - Filter nach Signal, Suche nach Raum, Übersicht „Nur Verteiler“
-- Neue Messung auf Knopfdruck
+- Umschalter zwischen Funkwegen und Räumen
+- Neue Messung auf Knopfdruck, mit Messzeit und Vorher/Nachher-Vergleich
+- Letzter bekannter Weg bei Geräten, die nicht geantwortet haben
+- Hinweise auf schwache Batterien und nicht erreichbare Geräte
+- Tipps bei schwachem Signal
 - Neue Animationen; „Bewegung reduzieren“ des Geräts wird beachtet
-- Englisch, helles Design, visueller Editor
+- Englisch, Französisch, Niederländisch, Italienisch und Spanisch
+- Helles Design, visueller Editor
 
 ### Behoben
 - Geräte ohne gemeldeten Weg wurden gezählt, aber nicht angezeigt

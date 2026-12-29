@@ -12,6 +12,8 @@ const ICONS = Object.freeze({
   thermometer: "M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0m-3-9a1 1 0 0 1 1 1v3h-2V5a1 1 0 0 1 1-1",
   bell: "M21 19v1H3v-1l2-2v-6c0-3.1 2.03-5.83 5-6.71V4a2 2 0 0 1 4 0v.29c2.97.88 5 3.61 5 6.71v6zm-7 2a2 2 0 0 1-4 0",
   device: "M12 8a4 4 0 1 1 0 8a4 4 0 0 1 0-8m0-5a9 9 0 1 1 0 18a9 9 0 0 1 0-18m0 2a7 7 0 1 0 0 14a7 7 0 0 0 0-14",
+  battery: "M13 14h-2V8h2m0 10h-2v-2h2m3.67-12H15V2H9v2H7.33A1.33 1.33 0 0 0 6 5.33v15.34C6 21.4 6.6 22 7.33 22h9.34A1.33 1.33 0 0 0 18 20.67V5.33C18 4.6 17.4 4 16.67 4",
+  offline: "M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20m0 2c1.85 0 3.55.63 4.9 1.69L5.69 16.9A8 8 0 0 1 12 4m0 16a7.9 7.9 0 0 1-4.9-1.69L18.31 7.1A8 8 0 0 1 12 20",
   search: "M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5l-1.5 1.5l-5-5v-.79l-.27-.27A6.5 6.5 0 1 1 9.5 3m0 2a4.5 4.5 0 1 0 0 9a4.5 4.5 0 0 0 0-9",
   close: "M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z",
   refresh: "M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z",
@@ -20,11 +22,37 @@ const ICONS = Object.freeze({
 const VERSION = "1.1.0";
 const DOMAIN = "bosch_shc";
 const QUALITIES = ["good", "medium", "bad", "none"];
+const FLAGS = ["battery", "offline"];
+const LOW_BATTERY = new Set(["low_battery", "critical_low", "critically_low_battery"]);
+/** Mains-powered models that can pass on messages for others. */
+const RELAY_MODEL = /^(PLUG|MICROMODULE|LEDVANCE|HUE)/;
 const NODE_HEIGHT = 66;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const TEXT = {
   de: {
+    measured: (time) => `Zuletzt hier gemessen: ${time}`,
+    viewLabel: "Ansicht",
+    views: { routes: "Funkwege", rooms: "Räume" },
+    noRoom: "Ohne Raum",
+    viaShort: (name) => `über ${name}`,
+    directShort: "direkt zur Zentrale",
+    noRouteShort: "kein Weg gemeldet",
+    battery: "Batterie schwach",
+    offline: "Nicht erreichbar",
+    changesTitle: (n) => (n === 1 ? "1 Änderung seit der letzten Messung" : `${n} Änderungen seit der letzten Messung`),
+    noChanges: "Fertig gemessen. Nichts hat sich geändert.",
+    nowVia: (name) => `jetzt über ${name}`,
+    before: (quality, name) => `Vorher: ${quality} über ${name}`,
+    lastKnown: (quality, name) => `Zuletzt bekannt: ${quality} über ${name}`,
+    ok: "Verstanden",
+    tipTitle: "Was helfen könnte",
+    tipOffline: "Prüfe, ob das Gerät Strom oder eine volle Batterie hat.",
+    tipBattery: "Tausche die Batterie. Eine schwache Batterie kann auch den Funk stören.",
+    tipUpstream: (a, b) => `Der Engpass liegt zwischen „${a}“ und „${b}“, nicht bei diesem Gerät.`,
+    tipSameRoom: (name) => `„${name}“ steht im selben Raum. Prüfe, ob Metall, ein WLAN-Router oder ein Möbelstück dazwischen liegt.`,
+    tipOtherRelay: (name) => `„${name}“ ist im selben Raum und könnte besser weiterleiten. Den Weg wählt das Netz selbst, er kann sich mit der Zeit ändern.`,
+    tipAddPlug: (name) => `Ein Zwischenstecker auf halbem Weg zu „${name}“ könnte das Signal verbessern.`,
     title: "Zigbee-Netz",
     loading: "Netz wird geladen …",
     measuring: "Geräte werden abgefragt. Das kann einige Minuten dauern …",
@@ -69,12 +97,34 @@ const TEXT = {
     retry: "Erneut versuchen",
     badSource: "„source“ muss ein Text mit dem Pfad zur JSON-Datei sein.",
     form: {
-      title: "Titel", controller: "Name des Controllers (nur bei mehreren)", source: "JSON-Datei (leer = direkt aus Bosch SHC)",
+      title: "Titel", view: "Startansicht", controller: "Name des Controllers (nur bei mehreren)", source: "JSON-Datei (leer = direkt aus Bosch SHC)",
       refresh_seconds: "Neu laden alle … Sekunden", layout: "Darstellung", animation: "Animation",
-      options: { layout: { auto: "Automatisch", list: "Immer als Liste" }, animation: { all: "Alle Verbindungen", selection: "Nur ausgewähltes Gerät", off: "Aus" } },
+      options: { view: { routes: "Funkwege", rooms: "Räume" }, layout: { auto: "Automatisch", list: "Immer als Liste" }, animation: { all: "Alle Verbindungen", selection: "Nur ausgewähltes Gerät", off: "Aus" } },
     },
   },
   en: {
+    measured: (time) => `Last measured here: ${time}`,
+    viewLabel: "View",
+    views: { routes: "Routes", rooms: "Rooms" },
+    noRoom: "No room",
+    viaShort: (name) => `via ${name}`,
+    directShort: "direct to controller",
+    noRouteShort: "no route reported",
+    battery: "Battery low",
+    offline: "Unreachable",
+    changesTitle: (n) => (n === 1 ? "1 change since the last measurement" : `${n} changes since the last measurement`),
+    noChanges: "Measurement finished. Nothing has changed.",
+    nowVia: (name) => `now via ${name}`,
+    before: (quality, name) => `Before: ${quality} via ${name}`,
+    lastKnown: (quality, name) => `Last known: ${quality} via ${name}`,
+    ok: "Got it",
+    tipTitle: "What might help",
+    tipOffline: "Check that the device has power or a fresh battery.",
+    tipBattery: "Replace the battery. A low battery can also affect the radio.",
+    tipUpstream: (a, b) => `The bottleneck is between “${a}” and “${b}”, not at this device.`,
+    tipSameRoom: (name) => `“${name}” is in the same room. Check for metal, a Wi-Fi router or furniture in between.`,
+    tipOtherRelay: (name) => `“${name}” is in the same room and might relay better. The network picks the route itself, so it may change over time.`,
+    tipAddPlug: (name) => `A smart plug halfway to “${name}” could improve the signal.`,
     title: "Zigbee network",
     loading: "Loading network …",
     measuring: "Querying devices. This can take a few minutes …",
@@ -119,14 +169,302 @@ const TEXT = {
     retry: "Try again",
     badSource: "“source” must be a text with the path to the JSON file.",
     form: {
-      title: "Title", controller: "Controller name (only if you have several)", source: "JSON file (empty = directly from Bosch SHC)",
+      title: "Title", view: "Start view", controller: "Controller name (only if you have several)", source: "JSON file (empty = directly from Bosch SHC)",
       refresh_seconds: "Reload every … seconds", layout: "Layout", animation: "Animation",
-      options: { layout: { auto: "Automatic", list: "Always as a list" }, animation: { all: "All links", selection: "Selected device only", off: "Off" } },
+      options: { view: { routes: "Routes", rooms: "Rooms" }, layout: { auto: "Automatic", list: "Always as a list" }, animation: { all: "All links", selection: "Selected device only", off: "Off" } },
+    },
+  },
+  fr: {
+    measured: (time) => `Dernière mesure ici : ${time}`,
+    viewLabel: "Vue",
+    views: { routes: "Liaisons", rooms: "Pièces" },
+    noRoom: "Sans pièce",
+    viaShort: (name) => `via ${name}`,
+    directShort: "direct au contrôleur",
+    noRouteShort: "aucun chemin signalé",
+    battery: "Pile faible",
+    offline: "Injoignable",
+    changesTitle: (n) => (n === 1 ? "1 changement depuis la dernière mesure" : `${n} changements depuis la dernière mesure`),
+    noChanges: "Mesure terminée. Rien n’a changé.",
+    nowVia: (name) => `maintenant via ${name}`,
+    before: (quality, name) => `Avant : ${quality} via ${name}`,
+    lastKnown: (quality, name) => `Dernier état connu : ${quality} via ${name}`,
+    ok: "Compris",
+    tipTitle: "Ce qui pourrait aider",
+    tipOffline: "Vérifiez l’alimentation ou la pile de l’appareil.",
+    tipBattery: "Remplacez la pile. Une pile faible peut aussi gêner la liaison radio.",
+    tipUpstream: (a, b) => `Le point faible se trouve entre « ${a} » et « ${b} », pas sur cet appareil.`,
+    tipSameRoom: (name) => `« ${name} » est dans la même pièce. Vérifiez s’il y a du métal, une box Wi-Fi ou un meuble entre les deux.`,
+    tipOtherRelay: (name) => `« ${name} » est dans la même pièce et pourrait mieux relayer. Le réseau choisit lui-même le chemin, il peut changer avec le temps.`,
+    tipAddPlug: (name) => `Une prise connectée à mi-chemin de « ${name} » pourrait améliorer le signal.`,
+    title: "Réseau Zigbee",
+    loading: "Chargement du réseau …",
+    measuring: "Interrogation des appareils. Cela peut prendre quelques minutes …",
+    loaded: (time) => `Chargé à ${time}`,
+    allGood: "Tous les appareils sont bien connectés",
+    weak: (n) => (n === 1 ? "1 liaison faible" : `${n} liaisons faibles`),
+    unknownCount: (n) => (n === 1 ? "1 appareil sans donnée" : `${n} appareils sans donnée`),
+    noWeak: "Aucune liaison faible",
+    filters: { all: "Tous", good: "Bon", medium: "Moyen", bad: "Faible", none: "Inconnu" },
+    quality: { good: "Bon signal", medium: "Signal moyen", bad: "Signal faible", none: "Signal inconnu", no_connection: "Aucune connexion" },
+    onlyRelays: "Relais seulement",
+    weakShort: (n) => (n === 1 ? "1 faible" : `${n} faibles`),
+    search: "Chercher un appareil ou une pièce",
+    filterLabel: "Filtrer par signal",
+    controller: "Contrôleur",
+    count: (n) => (n === 1 ? "1 appareil" : `${n} appareils`),
+    relays: (n) => (n === 1 ? "Relais pour 1 appareil" : `Relais pour ${n} appareils`),
+    unlinkedTitle: "Sans liaison signalée",
+    unlinkedHint: "Ces appareils n’ont pas signalé de chemin lors de la dernière mesure. C’est normal pour les appareils à pile, qui dorment la plupart du temps.",
+    viaRoot: (name) => `Communique directement avec le contrôleur « ${name} ».`,
+    via: (name) => `Communique via « ${name} ».`,
+    noRoute: "N’a pas signalé de chemin vers le contrôleur lors de la dernière mesure.",
+    rootText: (n) => (n === 1 ? "1 appareil est connecté directement." : `${n} appareils sont connectés directement.`),
+    path: "Chemin vers le contrôleur",
+    weakest: (a, b) => `Point le plus faible : ${a} → ${b}`,
+    carries: "Relaie pour",
+    direct: "Connectés directement",
+    open: "Ouvrir dans Home Assistant",
+    close: "Fermer",
+    refresh: "Actualiser",
+    askTitle: "Mesurer à nouveau les liaisons ?",
+    askText: "Chaque appareil est contacté par radio, ce qui consomme un peu de pile.",
+    askMeasure: "Mesurer",
+    askReload: "Recharger l’affichage seulement",
+    cancel: "Annuler",
+    noMatch: "Aucun appareil ne correspond à cette recherche.",
+    errorTitle: "Impossible de charger le réseau",
+    noService: "L’action « bosch_shc.export_zigbee_topology » est introuvable. Installez l’intégration boschshc-hass (0.10.15 ou plus récente) via HACS ou indiquez un fichier JSON dans « source ».",
+    noHass: "Sans Home Assistant, « source » doit indiquer un fichier JSON.",
+    badFormat: "Les données ne contiennent pas les listes « nodes » et « edges ».",
+    empty: "Les données ne contiennent aucun appareil.",
+    retry: "Réessayer",
+    badSource: "« source » doit être un texte avec le chemin du fichier JSON.",
+    form: {
+      title: "Titre", view: "Vue de départ", controller: "Nom du contrôleur (seulement s’il y en a plusieurs)", source: "Fichier JSON (vide = directement depuis Bosch SHC)",
+      refresh_seconds: "Recharger toutes les … secondes", layout: "Présentation", animation: "Animation",
+      options: { view: { routes: "Liaisons", rooms: "Pièces" }, layout: { auto: "Automatique", list: "Toujours en liste" }, animation: { all: "Toutes les liaisons", selection: "Appareil sélectionné seulement", off: "Désactivée" } },
+    },
+  },
+  nl: {
+    measured: (time) => `Laatst hier gemeten: ${time}`,
+    viewLabel: "Weergave",
+    views: { routes: "Routes", rooms: "Ruimtes" },
+    noRoom: "Geen ruimte",
+    viaShort: (name) => `via ${name}`,
+    directShort: "direct naar de centrale",
+    noRouteShort: "geen route gemeld",
+    battery: "Batterij bijna leeg",
+    offline: "Niet bereikbaar",
+    changesTitle: (n) => (n === 1 ? "1 wijziging sinds de laatste meting" : `${n} wijzigingen sinds de laatste meting`),
+    noChanges: "Meting klaar. Er is niets veranderd.",
+    nowVia: (name) => `nu via ${name}`,
+    before: (quality, name) => `Eerder: ${quality} via ${name}`,
+    lastKnown: (quality, name) => `Laatst bekend: ${quality} via ${name}`,
+    ok: "Begrepen",
+    tipTitle: "Wat kan helpen",
+    tipOffline: "Controleer of het apparaat stroom of een volle batterij heeft.",
+    tipBattery: "Vervang de batterij. Een zwakke batterij kan ook het signaal verstoren.",
+    tipUpstream: (a, b) => `Het zwakke punt ligt tussen ‘${a}’ en ‘${b}’, niet bij dit apparaat.`,
+    tipSameRoom: (name) => `‘${name}’ staat in dezelfde ruimte. Kijk of er metaal, een wifi-router of een meubel tussen staat.`,
+    tipOtherRelay: (name) => `‘${name}’ staat in dezelfde ruimte en kan mogelijk beter doorgeven. Het netwerk kiest de route zelf en kan die later wijzigen.`,
+    tipAddPlug: (name) => `Een slimme stekker halverwege ‘${name}’ kan het signaal verbeteren.`,
+    title: "Zigbee-netwerk",
+    loading: "Netwerk wordt geladen …",
+    measuring: "Apparaten worden bevraagd. Dit kan enkele minuten duren …",
+    loaded: (time) => `Geladen om ${time}`,
+    allGood: "Alle apparaten zijn goed verbonden",
+    weak: (n) => (n === 1 ? "1 zwakke verbinding" : `${n} zwakke verbindingen`),
+    unknownCount: (n) => (n === 1 ? "1 apparaat zonder gegevens" : `${n} apparaten zonder gegevens`),
+    noWeak: "Geen zwakke verbindingen",
+    filters: { all: "Alle", good: "Goed", medium: "Matig", bad: "Zwak", none: "Onbekend" },
+    quality: { good: "Signaal goed", medium: "Signaal matig", bad: "Signaal zwak", none: "Signaal onbekend", no_connection: "Geen verbinding" },
+    onlyRelays: "Alleen verdelers",
+    weakShort: (n) => `${n} zwak`,
+    search: "Apparaat of ruimte zoeken",
+    filterLabel: "Filteren op signaal",
+    controller: "Centrale",
+    count: (n) => (n === 1 ? "1 apparaat" : `${n} apparaten`),
+    relays: (n) => (n === 1 ? "Verdeler voor 1 apparaat" : `Verdeler voor ${n} apparaten`),
+    unlinkedTitle: "Zonder gemelde verbinding",
+    unlinkedHint: "Deze apparaten hebben bij de laatste meting geen route gemeld. Dat is normaal voor apparaten op batterijen, die meestal slapen.",
+    viaRoot: (name) => `Communiceert direct met de centrale ‘${name}’.`,
+    via: (name) => `Communiceert via ‘${name}’.`,
+    noRoute: "Heeft bij de laatste meting geen route naar de centrale gemeld.",
+    rootText: (n) => (n === 1 ? "1 apparaat is direct verbonden." : `${n} apparaten zijn direct verbonden.`),
+    path: "Route naar de centrale",
+    weakest: (a, b) => `Zwakste punt: ${a} → ${b}`,
+    carries: "Geeft door voor",
+    direct: "Direct verbonden",
+    open: "Openen in Home Assistant",
+    close: "Sluiten",
+    refresh: "Vernieuwen",
+    askTitle: "Verbindingen opnieuw meten?",
+    askText: "Elk apparaat wordt via radio benaderd. Dat kost apparaten op batterijen een beetje energie.",
+    askMeasure: "Opnieuw meten",
+    askReload: "Alleen weergave herladen",
+    cancel: "Annuleren",
+    noMatch: "Geen apparaat past bij deze zoekopdracht.",
+    errorTitle: "Netwerk kon niet worden geladen",
+    noService: "De actie ‘bosch_shc.export_zigbee_topology’ is niet gevonden. Installeer de integratie boschshc-hass (0.10.15 of nieuwer) via HACS of geef bij ‘source’ een JSON-bestand op.",
+    noHass: "Zonder Home Assistant moet ‘source’ naar een JSON-bestand verwijzen.",
+    badFormat: "De gegevens bevatten geen lijsten ‘nodes’ en ‘edges’.",
+    empty: "De gegevens bevatten geen apparaten.",
+    retry: "Opnieuw proberen",
+    badSource: "‘source’ moet een tekst zijn met het pad naar het JSON-bestand.",
+    form: {
+      title: "Titel", view: "Startweergave", controller: "Naam van de centrale (alleen bij meerdere)", source: "JSON-bestand (leeg = direct uit Bosch SHC)",
+      refresh_seconds: "Herladen elke … seconden", layout: "Indeling", animation: "Animatie",
+      options: { view: { routes: "Routes", rooms: "Ruimtes" }, layout: { auto: "Automatisch", list: "Altijd als lijst" }, animation: { all: "Alle verbindingen", selection: "Alleen geselecteerd apparaat", off: "Uit" } },
+    },
+  },
+  it: {
+    measured: (time) => `Ultima misura qui: ${time}`,
+    viewLabel: "Vista",
+    views: { routes: "Percorsi", rooms: "Stanze" },
+    noRoom: "Senza stanza",
+    viaShort: (name) => `tramite ${name}`,
+    directShort: "diretto alla centrale",
+    noRouteShort: "nessun percorso",
+    battery: "Batteria scarica",
+    offline: "Non raggiungibile",
+    changesTitle: (n) => (n === 1 ? "1 modifica dall’ultima misura" : `${n} modifiche dall’ultima misura`),
+    noChanges: "Misura completata. Nulla è cambiato.",
+    nowVia: (name) => `ora tramite ${name}`,
+    before: (quality, name) => `Prima: ${quality} tramite ${name}`,
+    lastKnown: (quality, name) => `Ultimo stato noto: ${quality} tramite ${name}`,
+    ok: "Ho capito",
+    tipTitle: "Cosa potrebbe aiutare",
+    tipOffline: "Controlla che il dispositivo sia alimentato o abbia una batteria carica.",
+    tipBattery: "Sostituisci la batteria. Una batteria scarica può disturbare anche il segnale.",
+    tipUpstream: (a, b) => `Il punto debole è tra “${a}” e “${b}”, non su questo dispositivo.`,
+    tipSameRoom: (name) => `“${name}” è nella stessa stanza. Controlla se in mezzo ci sono metallo, un router Wi-Fi o mobili.`,
+    tipOtherRelay: (name) => `“${name}” è nella stessa stanza e potrebbe fare meglio da ripetitore. La rete sceglie il percorso da sola e può cambiarlo nel tempo.`,
+    tipAddPlug: (name) => `Una presa smart a metà strada verso “${name}” potrebbe migliorare il segnale.`,
+    title: "Rete Zigbee",
+    loading: "Caricamento della rete …",
+    measuring: "Interrogazione dei dispositivi. Può richiedere alcuni minuti …",
+    loaded: (time) => `Caricato alle ${time}`,
+    allGood: "Tutti i dispositivi sono ben collegati",
+    weak: (n) => (n === 1 ? "1 collegamento debole" : `${n} collegamenti deboli`),
+    unknownCount: (n) => (n === 1 ? "1 dispositivo senza dati" : `${n} dispositivi senza dati`),
+    noWeak: "Nessun collegamento debole",
+    filters: { all: "Tutti", good: "Buono", medium: "Medio", bad: "Debole", none: "Sconosciuto" },
+    quality: { good: "Segnale buono", medium: "Segnale medio", bad: "Segnale debole", none: "Segnale sconosciuto", no_connection: "Nessuna connessione" },
+    onlyRelays: "Solo ripetitori",
+    weakShort: (n) => (n === 1 ? "1 debole" : `${n} deboli`),
+    search: "Cerca dispositivo o stanza",
+    filterLabel: "Filtra per segnale",
+    controller: "Centrale",
+    count: (n) => (n === 1 ? "1 dispositivo" : `${n} dispositivi`),
+    relays: (n) => (n === 1 ? "Ripetitore per 1 dispositivo" : `Ripetitore per ${n} dispositivi`),
+    unlinkedTitle: "Senza collegamento segnalato",
+    unlinkedHint: "Questi dispositivi non hanno segnalato un percorso nell’ultima misura. È normale per i dispositivi a batteria, che dormono quasi sempre.",
+    viaRoot: (name) => `Comunica direttamente con la centrale “${name}”.`,
+    via: (name) => `Comunica tramite “${name}”.`,
+    noRoute: "Non ha segnalato un percorso verso la centrale nell’ultima misura.",
+    rootText: (n) => (n === 1 ? "1 dispositivo è collegato direttamente." : `${n} dispositivi sono collegati direttamente.`),
+    path: "Percorso verso la centrale",
+    weakest: (a, b) => `Punto più debole: ${a} → ${b}`,
+    carries: "Ripete per",
+    direct: "Collegati direttamente",
+    open: "Apri in Home Assistant",
+    close: "Chiudi",
+    refresh: "Aggiorna",
+    askTitle: "Misurare di nuovo i collegamenti?",
+    askText: "Ogni dispositivo viene contattato via radio. Questo consuma un po’ di batteria.",
+    askMeasure: "Misura di nuovo",
+    askReload: "Ricarica solo la vista",
+    cancel: "Annulla",
+    noMatch: "Nessun dispositivo corrisponde alla ricerca.",
+    errorTitle: "Impossibile caricare la rete",
+    noService: "L’azione “bosch_shc.export_zigbee_topology” non è stata trovata. Installa l’integrazione boschshc-hass (0.10.15 o successiva) tramite HACS oppure indica un file JSON in “source”.",
+    noHass: "Senza Home Assistant, “source” deve indicare un file JSON.",
+    badFormat: "I dati non contengono gli elenchi “nodes” e “edges”.",
+    empty: "I dati non contengono dispositivi.",
+    retry: "Riprova",
+    badSource: "“source” deve essere un testo con il percorso del file JSON.",
+    form: {
+      title: "Titolo", view: "Vista iniziale", controller: "Nome della centrale (solo se più di una)", source: "File JSON (vuoto = direttamente da Bosch SHC)",
+      refresh_seconds: "Ricarica ogni … secondi", layout: "Disposizione", animation: "Animazione",
+      options: { view: { routes: "Percorsi", rooms: "Stanze" }, layout: { auto: "Automatica", list: "Sempre come elenco" }, animation: { all: "Tutti i collegamenti", selection: "Solo dispositivo selezionato", off: "Disattivata" } },
+    },
+  },
+  es: {
+    measured: (time) => `Última medición aquí: ${time}`,
+    viewLabel: "Vista",
+    views: { routes: "Rutas", rooms: "Habitaciones" },
+    noRoom: "Sin habitación",
+    viaShort: (name) => `a través de ${name}`,
+    directShort: "directo a la central",
+    noRouteShort: "sin ruta comunicada",
+    battery: "Batería baja",
+    offline: "Sin conexión",
+    changesTitle: (n) => (n === 1 ? "1 cambio desde la última medición" : `${n} cambios desde la última medición`),
+    noChanges: "Medición terminada. No ha cambiado nada.",
+    nowVia: (name) => `ahora a través de ${name}`,
+    before: (quality, name) => `Antes: ${quality} a través de ${name}`,
+    lastKnown: (quality, name) => `Último estado conocido: ${quality} a través de ${name}`,
+    ok: "Entendido",
+    tipTitle: "Qué podría ayudar",
+    tipOffline: "Comprueba que el dispositivo tenga corriente o una batería cargada.",
+    tipBattery: "Cambia la batería. Una batería baja también puede afectar a la señal.",
+    tipUpstream: (a, b) => `El punto débil está entre «${a}» y «${b}», no en este dispositivo.`,
+    tipSameRoom: (name) => `«${name}» está en la misma habitación. Comprueba si hay metal, un router wifi o muebles en medio.`,
+    tipOtherRelay: (name) => `«${name}» está en la misma habitación y podría retransmitir mejor. La red elige la ruta por sí sola y puede cambiarla con el tiempo.`,
+    tipAddPlug: (name) => `Un enchufe inteligente a medio camino de «${name}» podría mejorar la señal.`,
+    title: "Red Zigbee",
+    loading: "Cargando la red …",
+    measuring: "Consultando los dispositivos. Puede tardar unos minutos …",
+    loaded: (time) => `Cargado a las ${time}`,
+    allGood: "Todos los dispositivos están bien conectados",
+    weak: (n) => (n === 1 ? "1 conexión débil" : `${n} conexiones débiles`),
+    unknownCount: (n) => (n === 1 ? "1 dispositivo sin datos" : `${n} dispositivos sin datos`),
+    noWeak: "Ninguna conexión débil",
+    filters: { all: "Todos", good: "Buena", medium: "Media", bad: "Débil", none: "Desconocida" },
+    quality: { good: "Señal buena", medium: "Señal media", bad: "Señal débil", none: "Señal desconocida", no_connection: "Sin conexión" },
+    onlyRelays: "Solo repetidores",
+    weakShort: (n) => (n === 1 ? "1 débil" : `${n} débiles`),
+    search: "Buscar dispositivo o habitación",
+    filterLabel: "Filtrar por señal",
+    controller: "Central",
+    count: (n) => (n === 1 ? "1 dispositivo" : `${n} dispositivos`),
+    relays: (n) => (n === 1 ? "Repetidor para 1 dispositivo" : `Repetidor para ${n} dispositivos`),
+    unlinkedTitle: "Sin conexión comunicada",
+    unlinkedHint: "Estos dispositivos no comunicaron una ruta en la última medición. Es normal en los dispositivos con batería, que casi siempre duermen.",
+    viaRoot: (name) => `Se comunica directamente con la central «${name}».`,
+    via: (name) => `Se comunica a través de «${name}».`,
+    noRoute: "No comunicó una ruta hacia la central en la última medición.",
+    rootText: (n) => (n === 1 ? "1 dispositivo está conectado directamente." : `${n} dispositivos están conectados directamente.`),
+    path: "Ruta hacia la central",
+    weakest: (a, b) => `Punto más débil: ${a} → ${b}`,
+    carries: "Retransmite para",
+    direct: "Conectados directamente",
+    open: "Abrir en Home Assistant",
+    close: "Cerrar",
+    refresh: "Actualizar",
+    askTitle: "¿Medir de nuevo las conexiones?",
+    askText: "Se contacta con cada dispositivo por radio. Eso gasta un poco de batería.",
+    askMeasure: "Medir de nuevo",
+    askReload: "Solo recargar la vista",
+    cancel: "Cancelar",
+    noMatch: "Ningún dispositivo coincide con la búsqueda.",
+    errorTitle: "No se pudo cargar la red",
+    noService: "No se encontró la acción «bosch_shc.export_zigbee_topology». Instala la integración boschshc-hass (0.10.15 o posterior) con HACS o indica un archivo JSON en «source».",
+    noHass: "Sin Home Assistant, «source» debe indicar un archivo JSON.",
+    badFormat: "Los datos no contienen las listas «nodes» y «edges».",
+    empty: "Los datos no contienen dispositivos.",
+    retry: "Reintentar",
+    badSource: "«source» debe ser un texto con la ruta del archivo JSON.",
+    form: {
+      title: "Título", view: "Vista inicial", controller: "Nombre de la central (solo si hay varias)", source: "Archivo JSON (vacío = directamente de Bosch SHC)",
+      refresh_seconds: "Recargar cada … segundos", layout: "Disposición", animation: "Animación",
+      options: { view: { routes: "Rutas", rooms: "Habitaciones" }, layout: { auto: "Automática", list: "Siempre como lista" }, animation: { all: "Todas las conexiones", selection: "Solo el dispositivo seleccionado", off: "Desactivada" } },
     },
   },
 };
 
-const textFor = (language) => (String(language || "de").toLowerCase().startsWith("de") ? TEXT.de : TEXT.en);
+const textFor = (language) => TEXT[String(language || "de").toLowerCase().slice(0, 2)] || TEXT.en;
 const pageLanguage = () => document.querySelector("home-assistant")?.hass?.language || document.documentElement.lang || navigator.language;
 
 /** Small DOM helper. Text is always set as text, never as HTML. */
@@ -310,7 +648,47 @@ function layoutModel(model, width, forceList, onlyRelays) {
   return { mode, positions, height: bottom, unlinkedTop };
 }
 
+/** Same devices, grouped by room. Rooms fill the shortest column. */
+function layoutRooms(model, width, noRoom, controller) {
+  const HUB = "\u0000"; // own block, first, if the controller has no room
+  const { nodes, root } = model;
+  const GAP = 14, PAD = 10, HEAD = 40, STEP = NODE_HEIGHT + 8;
+  const rooms = new Map();
+  [...nodes.values()].forEach((node) => { const key = node.room || (node === root ? HUB : ""); rooms.set(key, [...(rooms.get(key) || []), node]); });
+  const count = Math.min(rooms.size, Math.max(1, Math.floor((width + GAP) / (290 + GAP))));
+  const w = (width - (count - 1) * GAP) / count;
+  const columns = Array(count).fill(0);
+  const positions = new Map();
+  const blocks = [];
+  const order = [];
+  [...rooms.keys()].sort((a, b) => Number(b === HUB) - Number(a === HUB) || Number(!a) - Number(!b) || a.localeCompare(b)).forEach((key) => {
+    const members = rooms.get(key).sort((a, b) => Number(b === root) - Number(a === root) || Number(b.children.length > 0) - Number(a.children.length > 0) || a.name.localeCompare(b.name));
+    const column = columns.indexOf(Math.min(...columns));
+    const x = column * (w + GAP);
+    const y = columns[column];
+    members.forEach((node, index) => { positions.set(node.id, { x: x + PAD, y: y + HEAD + index * STEP, w: w - 2 * PAD, side: 1 }); order.push(node); });
+    const height = HEAD + members.length * STEP - 8 + PAD;
+    blocks.push({ name: key === HUB ? controller : key || noRoom, count: members.filter((node) => node !== root).length, x, y, w, height });
+    columns[column] += height + GAP;
+  });
+  return { mode: "rooms", positions, height: Math.max(...columns) - GAP, unlinkedTop: null, blocks, order };
+}
+
 function linkPaths(mode, child, parent) {
+  if (mode === "rooms") {
+    const [y1, y2] = [child.y + NODE_HEIGHT / 2, parent.y + NODE_HEIGHT / 2];
+    let full;
+    if (Math.abs(child.x - parent.x) < 1) {
+      const x = child.x + child.w;
+      full = `M${x} ${y1}C${x + 24} ${y1} ${x + 24} ${y2} ${x} ${y2}`;
+    } else {
+      const right = parent.x > child.x;
+      const [x1, x2] = right ? [child.x + child.w, parent.x] : [child.x, parent.x + parent.w];
+      const reach = Math.max(24, Math.abs(x2 - x1) / 2) * (right ? 1 : -1);
+      full = `M${x1} ${y1}C${x1 + reach} ${y1} ${x2 - reach} ${y2} ${x2} ${y2}`;
+    }
+    return { full, stub: full };
+  }
   const y1 = child.y + NODE_HEIGHT / 2;
   if (mode === "list") {
     const x = parent.x + 12;
@@ -364,6 +742,16 @@ h2 { margin:0; font-size:20px; font-weight:600; line-height:1.25; }
 .search input { flex:1; min-width:0; border:0; outline:0; background:none; font-size:14px; }
 .search input::placeholder { color:var(--muted); opacity:1; }
 
+.segments { display:inline-flex; padding:3px; border-radius:18px; background:var(--tint); }
+.segments button { min-height:30px; padding:0 14px; border:0; border-radius:15px; background:none; font-size:14px; transition:background .2s; }
+.segments button[aria-pressed=true] { background:var(--surface); box-shadow:0 1px 3px rgba(0,0,0,.25); font-weight:600; }
+.flag { flex:none; width:18px; height:18px; } .flag.battery { color:var(--medium); } .flag.offline { color:var(--bad); }
+.changes { margin:16px 20px 0; padding:14px 16px; border-radius:12px; background:var(--tint); font-size:14px; line-height:1.45; animation:rise .25s var(--ease); }
+.changes strong { font-weight:600; }
+.changes ul { max-height:230px; overflow:auto; margin:6px 0 12px; padding:0; list-style:none; }
+.changes li button { display:block; width:100%; padding:7px 0; border:0; border-top:1px solid var(--line); background:none; text-align:left; } .changes li:first-child button { border-top:0; }
+.changes li b { display:block; font-weight:600; overflow-wrap:anywhere; } .changes li button:hover b { text-decoration:underline; }
+.changes li span span { color:var(--q); font-weight:600; }
 .ask { margin:16px 20px 0; padding:14px 16px; border-radius:12px; background:var(--tint); font-size:14px; line-height:1.45; animation:rise .25s var(--ease); }
 .ask strong { display:block; font-weight:600; } .ask p { margin:2px 0 12px; color:var(--muted); }
 .row { display:flex; flex-wrap:wrap; gap:8px; }
@@ -383,12 +771,15 @@ h2 { margin:0; font-size:20px; font-weight:600; line-height:1.25; }
 .link .flow { stroke-width:6; stroke-dasharray:.1 43.9; animation:flow 2.2s linear infinite; }
 .link[data-q=medium] .flow { animation-duration:3.8s; } .link[data-q=bad] .flow { animation-duration:6.5s; }
 .link[data-q=none] .flow,.still .flow,.only .flow { display:none; }
+.rooms .link:not(.on) { display:none; }
 .link.on .wire { stroke:var(--q); stroke-width:3.5; opacity:.85; } .only .link.on:not([data-q=none]) .flow { display:block; }
 .link.off { opacity:.12; } .link.off .flow { display:none; }
 .link.enter .wire { stroke-dasharray:1; animation:draw .5s var(--ease) both; animation-delay:var(--delay); }
 .link.enter .flow,.link.enter .stub { opacity:0; }
 .paused .flow { animation-play-state:paused; }
 
+.room { position:absolute; top:0; left:0; border-radius:16px; background:var(--tint); transition:transform .5s var(--ease); animation:fade .4s; }
+.room h3 { display:flex; justify-content:space-between; gap:10px; margin:0; padding:11px 14px 0; font-size:14px; font-weight:600; line-height:20px; } .room h3 span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } .room h3 span:last-child { flex:none; font-weight:400; color:var(--muted); }
 .node { position:absolute; top:0; left:0; height:${NODE_HEIGHT}px; padding:0; border:0; border-radius:14px; background:none; text-align:left; transition:transform .55s var(--ease),width .55s var(--ease),opacity .25s; }
 .body { display:flex; align-items:center; gap:10px; height:100%; padding:0 12px 0 10px; border:1px solid var(--line); border-radius:14px; background:var(--surface); transition:border-color .2s,background .2s,box-shadow .2s; }
 .node:hover .body { border-color:color-mix(in srgb,var(--ink) 38%,transparent); }
@@ -400,6 +791,7 @@ h2 { margin:0; font-size:20px; font-weight:600; line-height:1.25; }
 .label { flex:1; min-width:0; }
 .name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; hyphens:auto; font-size:14px; font-weight:600; line-height:1.2; }
 .sub { display:block; overflow:hidden; margin-top:2px; font-size:12px; line-height:1.25; color:var(--muted); white-space:nowrap; text-overflow:ellipsis; }
+.sub.warn { color:var(--ink); font-weight:600; }
 .node.off { opacity:.25; }
 .node.picked { z-index:2; } .node.picked .body { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
 .node.root.picked .body { box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent); }
@@ -409,7 +801,7 @@ h2 { margin:0; font-size:20px; font-weight:600; line-height:1.25; }
 .unlinked strong { font-size:14px; font-weight:600; } .unlinked p { margin:2px 0 0; font-size:13px; line-height:18px; color:var(--muted); }
 .message { padding:36px 20px 44px; text-align:center; font-size:14px; line-height:1.5; color:var(--muted); overflow-wrap:anywhere; }
 .message strong { display:block; margin-bottom:4px; font-size:16px; font-weight:600; color:var(--ink); } .message p { max-width:52ch; margin:0 auto 16px; }
-[hidden] { display:none !important; }
+[hidden],.gone { display:none !important; }
 
 .sheet { position:sticky; z-index:3; bottom:0; max-height:min(52vh,420px); overflow:auto; padding:16px 20px 20px; border-top:1px solid var(--line); background:var(--surface); box-shadow:0 -10px 28px rgba(0,0,0,.13); animation:sheet .32s var(--ease); }
 .sheet header { display:flex; align-items:flex-start; gap:12px; } .sheet header div { flex:1; min-width:0; }
@@ -423,10 +815,12 @@ h2 { margin:0; font-size:20px; font-weight:600; line-height:1.25; }
 .pill { display:inline-flex; align-items:center; gap:7px; max-width:100%; min-height:34px; padding:4px 12px; border:1px solid var(--line); border-radius:17px; background:none; font-size:14px; text-align:left; overflow-wrap:anywhere; }
 .pill:hover { background:var(--tint); } .pill.here { border-color:var(--accent); }
 .weakest { color:var(--ink) !important; margin-top:9px !important; }
+.tips { margin:0; padding:0 0 0 18px; font-size:14px; line-height:1.5; } .tips li + li { margin-top:4px; }
+.state { display:flex; align-items:center; gap:7px; color:var(--ink) !important; font-weight:600; }
 .sheet .btn { margin-top:16px; }
 
 @container (max-width:560px) {
-  .head { padding:16px 16px 0; } .tools { padding:14px 16px 0; } .stage { padding:18px 14px 16px; } .sheet { padding:14px 16px 18px; } .ask { margin:14px 16px 0; }
+  .head { padding:16px 16px 0; } .tools { padding:14px 16px 0; } .stage { padding:18px 14px 16px; } .sheet { padding:14px 16px 18px; } .ask,.changes { margin:14px 16px 0; }
   .search { max-width:none; flex-basis:100%; min-height:42px; } .search input { font-size:16px; } .chip { padding:0 11px; }
 }
 @keyframes flow { from { stroke-dashoffset:44; } to { stroke-dashoffset:0; } }
@@ -434,6 +828,7 @@ h2 { margin:0; font-size:20px; font-weight:600; line-height:1.25; }
 @keyframes pop { from { opacity:0; transform:scale(.86); } to { opacity:1; transform:none; } }
 @keyframes ping { from { box-shadow:0 0 0 0 color-mix(in srgb,var(--q) 70%,transparent); } to { box-shadow:0 0 0 16px transparent; } }
 @keyframes rise { from { opacity:0; transform:translateY(-6px); } }
+@keyframes fade { from { opacity:0; } }
 @keyframes sheet { from { opacity:0; transform:translateY(24px); } }
 @keyframes spin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } .flow { display:none !important; } }
@@ -448,6 +843,7 @@ class ZigbeeTopologyCard extends HTMLElement {
     return {
       schema: [
         { name: "title", selector: { text: {} } },
+        select("view", ["routes", "rooms"]),
         select("layout", ["auto", "list"]),
         select("animation", ["all", "selection", "off"]),
         { name: "controller", selector: { text: {} } },
@@ -463,6 +859,9 @@ class ZigbeeTopologyCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._model = null;
     this._selected = null;
+    this._view = "routes";
+    this._memory = null;
+    this._watched = [];
     this._filter = "all";
     this._onlyRelays = false;
     this._query = "";
@@ -477,7 +876,9 @@ class ZigbeeTopologyCard extends HTMLElement {
   setConfig(config) {
     if (config?.source !== undefined && config.source !== null && typeof config.source !== "string") throw new Error(this._t.badSource);
     const before = this._config;
-    this._config = { layout: "auto", animation: "all", ...config };
+    this._config = { view: "routes", layout: "auto", animation: "all", ...config };
+    if (!before || before.view !== this._config.view) this._view = this._config.view === "rooms" ? "rooms" : "routes";
+    if (before && (before.source !== this._config.source || before.controller !== this._config.controller)) this._memory = null;
     if (!this.isConnected) return;
     this._renderFrame();
     if (before?.source !== this._config.source || before?.controller !== this._config.controller) this._load(); else if (this._model) this._renderMap();
@@ -495,6 +896,11 @@ class ZigbeeTopologyCard extends HTMLElement {
     if (before?.themes !== hass?.themes) this._applyTheme();
     if (languageChanged) this._renderFrame();
     if (languageChanged || before?.devices !== hass?.devices || before?.areas !== hass?.areas) this._renderMap();
+    else if (this._model && before?.states !== hass?.states && this._watched.some((id) => before?.states?.[id] !== hass?.states?.[id])) {
+      const old = this._flagKey;
+      this._registry();
+      if (old !== this._flagKey) { this._renderFrame(); this._renderMap(); }
+    }
     const hadService = Boolean(before?.services?.[DOMAIN]?.export_zigbee_topology);
     if (!this._config?.source && !hadService && this._hasService("export_zigbee_topology")) this._load();
     else if (!before && !this._model) this._load();
@@ -503,7 +909,7 @@ class ZigbeeTopologyCard extends HTMLElement {
   get hass() { return this._hass; }
 
   connectedCallback() {
-    if (!this._config) this._config = { layout: "auto", animation: "all" };
+    if (!this._config) this._config = { view: "routes", layout: "auto", animation: "all" };
     if (!this._els) this._createShell();
     this._colorScheme.addEventListener("change", this._onScheme);
     this._applyTheme();
@@ -562,7 +968,11 @@ class ZigbeeTopologyCard extends HTMLElement {
     try {
       if (measure) await this._callService("refresh_zigbee_routing");
       const model = buildModel(await this._fetchGraph());
+      const memory = await this._compare(model, measure);
       if (request !== this._request) return;
+      const changed = JSON.stringify(memory) !== JSON.stringify(this._memory);
+      this._memory = memory;
+      if (changed) this._writeMemory();
       this._previous = this._model;
       this._model = model;
       this._error = null;
@@ -575,8 +985,41 @@ class ZigbeeTopologyCard extends HTMLElement {
     }
     this._measuring = false;
     this._els.card.classList.remove("busy");
+    if (this._model) this._registry();
     this._renderFrame();
     this._renderMap();
+  }
+
+  // ── Memory: last known links, so changes and lost routes can be shown ──
+
+  get _memoryKey() { return `zigbee-topology-card:${this._config.controller || this._config.source || "default"}`; }
+
+  /** Stored per Home Assistant user, so it is the same on phone and desktop. Falls back to the browser. */
+  async _readMemory() {
+    try { const stored = await this._hass.callWS({ type: "frontend/get_user_data", key: this._memoryKey }); if (stored?.value) return stored.value; } catch { /* older or no Home Assistant */ }
+    try { return JSON.parse(window.localStorage.getItem(this._memoryKey)) || {}; } catch { return {}; }
+  }
+  async _writeMemory() {
+    const value = this._memory;
+    try { await this._hass.callWS({ type: "frontend/set_user_data", key: this._memoryKey, value }); return; } catch { /* fall through */ }
+    try { window.localStorage.setItem(this._memoryKey, JSON.stringify(value)); } catch { /* memory is optional */ }
+  }
+
+  async _compare(model, measured) {
+    const memory = { links: {}, changes: [], ...(this._memory || await this._readMemory()) };
+    const links = { ...memory.links };
+    const changes = [];
+    model.nodes.forEach((node) => {
+      if (!node.depth) return; // no answer this time: keep what was last known
+      const old = links[node.id];
+      if (old && (old[0] !== node.parent || old[1] !== node.quality)) changes.push({ id: node.id, from: old, to: [node.parent, node.quality] });
+      links[node.id] = [node.parent, node.quality];
+    });
+    Object.keys(links).forEach((id) => { if (!model.nodes.has(id)) delete links[id]; });
+    const next = { ...memory, links };
+    if (measured) Object.assign(next, { measuredAt: Date.now(), changes, showChanges: true });
+    else if (changes.length) Object.assign(next, { measuredAt: null, changes, showChanges: true });
+    return next;
   }
 
   /** Room, model and device page come from Home Assistant's own registry. */
@@ -587,7 +1030,21 @@ class ZigbeeTopologyCard extends HTMLElement {
       const device = byId.get(node.id);
       if (device && node.depth !== 0) { node.device = device; if (device.via_device_id) this._model.root.device ||= this._hass.devices[device.via_device_id]; }
     });
-    this._model.nodes.forEach((node) => { node.room = this._hass?.areas?.[node.device?.area_id]?.name || null; });
+    const entities = new Map();
+    Object.entries(this._hass?.entities || {}).forEach(([id, entry]) => {
+      if (entry.platform && entry.platform !== DOMAIN) return;
+      entities.set(entry.device_id, [...(entities.get(entry.device_id) || []), id]);
+    });
+    this._watched = [];
+    this._model.nodes.forEach((node) => {
+      node.room = this._hass?.areas?.[node.device?.area_id]?.name || null;
+      const ids = node === this._model.root ? [] : entities.get(node.device?.id) || [];
+      const states = ids.map((id) => [id, this._hass.states?.[id]]).filter(([id, state]) => state && !state.attributes?.restored && !/^(button|event|update|scene)\./.test(id));
+      this._watched.push(...ids);
+      node.offline = states.length > 0 && states.every(([, state]) => state.state === "unavailable");
+      node.battery = states.some(([id, state]) => LOW_BATTERY.has(state.state) || (state.attributes?.device_class === "battery" && (id.startsWith("binary_sensor.") ? state.state === "on" : state.state !== "" && Number(state.state) < 20)));
+    });
+    this._flagKey = [...this._model.nodes.values()].map((node) => `${Number(node.offline)}${Number(node.battery)}`).join();
   }
 
   // ── Rendering ─────────────────────────────────────────────────────────
@@ -601,22 +1058,25 @@ class ZigbeeTopologyCard extends HTMLElement {
     els.status = h("p", { class: "status", role: "status" });
     els.refresh = h("button", { type: "button", class: "round refresh", onclick: () => this._askRefresh() }, icon("refresh"));
     els.chips = h("div", { class: "chips", role: "group" });
+    els.views = h("div", { class: "segments", role: "group" });
+    els.changes = h("div", { class: "changes", hidden: true });
+    els.rooms = h("div");
     els.relays = h("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: () => {
       if (!this._onlyRelays) { this._filter = "all"; this._query = ""; els.search.value = ""; }
       this._toggleRelays();
       this._renderFrame();
     } });
     els.search = h("input", { type: "search", oninput: () => { this._query = els.search.value.trim().toLowerCase(); this._showAll(); this._applyFocus(); } });
-    els.tools = h("div", { class: "tools" }, els.chips, els.relays, h("label", { class: "search" }, icon("search"), els.search));
+    els.tools = h("div", { class: "tools" }, els.views, els.chips, els.relays, h("label", { class: "search" }, icon("search"), els.search));
     els.ask = h("div", { class: "ask", hidden: true });
     els.links = s("svg", { class: "links", "aria-hidden": "true" });
     els.unlinked = h("div", { class: "unlinked", hidden: true });
-    els.map = h("div", { class: "map" }, els.links, els.unlinked);
+    els.map = h("div", { class: "map" }, els.rooms, els.links, els.unlinked);
     els.message = h("div", { class: "message", hidden: true });
     els.stage = h("div", { class: "stage", onclick: (event) => { if (!event.target.closest(".node")) this._select(null); } }, els.map);
     els.sheet = h("section", { class: "sheet", hidden: true });
     els.card = h("ha-card", { onkeydown: (event) => { if (event.key === "Escape" && this._selected) this._select(null, true); } },
-      h("div", { class: "head" }, h("div", {}, els.title, els.status), els.refresh), els.tools, els.ask, els.message, els.stage, els.sheet);
+      h("div", { class: "head" }, h("div", {}, els.title, els.status), els.refresh), els.tools, els.ask, els.changes, els.message, els.stage, els.sheet);
     this._els = els;
     this.shadowRoot.append(h("style", {}, STYLE), els.card);
   }
@@ -633,28 +1093,61 @@ class ZigbeeTopologyCard extends HTMLElement {
     els.relays.hidden = !model || model.nodes.size < 12 || ![...model.nodes.values()].some((node) => node.depth && node.children.length);
     if (els.relays.hidden) this._onlyRelays = false;
     els.tools.hidden = !model;
+    const hasRooms = Boolean(model) && [...model.nodes.values()].some((node) => node.room);
+    els.views.hidden = !hasRooms;
+    els.views.setAttribute("aria-label", t.viewLabel);
+    els.views.replaceChildren(...["routes", "rooms"].map((view) => h("button", { type: "button", "aria-pressed": String(this._view === view), onclick: (event) => {
+      this._view = view;
+      this._onlyRelays = false;
+      els.views.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button === event.currentTarget)));
+      els.relays.setAttribute("aria-pressed", "false");
+      els.relays.classList.toggle("gone", view === "rooms");
+      this._renderMap();
+    } }, t.views[view])));
+    els.relays.classList.toggle("gone", hasRooms && this._view === "rooms");
     els.stage.hidden = !model;
     els.message.hidden = Boolean(model) || !this._error;
     if (!els.message.hidden) els.message.replaceChildren(h("strong", {}, t.errorTitle), h("p", {}, this._error), h("button", { type: "button", class: "btn", onclick: () => this._load() }, t.retry));
 
     if (!model) { this._setStatus(this._error ? "" : t.loading); return; }
-    const counts = { all: model.nodes.size - 1, good: 0, medium: 0, bad: 0, none: 0 };
-    model.nodes.forEach((node) => { if (node !== model.root) counts[node.quality] += 1; });
+    const counts = { all: model.nodes.size - 1, good: 0, medium: 0, bad: 0, none: 0, battery: 0, offline: 0 };
+    model.nodes.forEach((node) => { if (node !== model.root) { counts[node.quality] += 1; FLAGS.forEach((flag) => { counts[flag] += Number(node[flag]); }); } });
     const parts = [counts.bad ? t.weak(counts.bad) : counts.none || counts.medium ? t.noWeak : t.allGood];
     if (counts.none) parts.push(t.unknownCount(counts.none));
-    const time = this._loadedAt.toLocaleTimeString(this._hass?.locale?.language || document.documentElement.lang || undefined, { hour: "2-digit", minute: "2-digit" });
-    this._setStatus(this._error || `${parts.join(" · ")} · ${t.loaded(time)}`, Boolean(this._error));
+    const locale = this._hass?.locale?.language || document.documentElement.lang || undefined;
+    const format = (date) => date.toLocaleString(locale, { ...(date.toDateString() === new Date().toDateString() ? {} : { day: "2-digit", month: "2-digit" }), hour: "2-digit", minute: "2-digit" });
+    const time = this._memory?.measuredAt ? t.measured(format(new Date(this._memory.measuredAt))) : t.loaded(format(this._loadedAt));
+    this._setStatus(this._error || `${parts.join(" · ")} · ${time}`, Boolean(this._error));
 
     if (this._filter !== "all" && !counts[this._filter]) this._filter = "all";
-    els.chips.replaceChildren(...["all", ...QUALITIES].filter((key) => key === "all" || counts[key]).map((key) => h("button", {
-      type: "button", class: "chip", "data-q": key === "all" ? null : key, "aria-pressed": this._filter === key ? "true" : "false",
+    els.chips.replaceChildren(...["all", ...QUALITIES, ...FLAGS].filter((key) => key === "all" || counts[key]).map((key) => h("button", {
+      type: "button", class: "chip", "data-q": QUALITIES.includes(key) ? key : null, "data-key": key, "aria-pressed": this._filter === key ? "true" : "false",
       onclick: (event) => {
         this._filter = this._filter === key ? "all" : key;
         this._showAll();
-        els.chips.querySelectorAll(".chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip === event.currentTarget ? this._filter === key : this._filter === "all" && !chip.dataset.q)));
+        els.chips.querySelectorAll(".chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip === event.currentTarget ? this._filter === key : this._filter === "all" && chip.dataset.key === "all")));
         this._applyFocus();
       },
-    }, key === "all" ? null : bars(key), t.filters[key], h("b", {}, String(counts[key])))));
+    }, key === "all" ? null : FLAGS.includes(key) ? this._flag(key) : bars(key), t.filters[key] || t[key], h("b", {}, String(counts[key])))));
+    this._renderChanges();
+  }
+
+  _flag(name) { const svg = icon(name); svg.setAttribute("class", `flag ${name}`); return svg; }
+  _nameOf(id) { return this._model.nodes.get(id)?.name || id; }
+
+  _renderChanges() {
+    const { _t: t, _memory: memory } = this;
+    const { changes } = this._els;
+    changes.hidden = !memory?.showChanges;
+    if (changes.hidden) return;
+    const items = memory.changes.filter((change) => this._model.nodes.has(change.id));
+    const signal = (quality) => h("span", { "data-q": quality }, t.quality[quality]);
+    changes.replaceChildren(
+      h("strong", {}, items.length ? t.changesTitle(items.length) : t.noChanges),
+      h("ul", {}, ...items.map(({ id, from, to }) => h("li", {}, h("button", { type: "button", onclick: () => this._select(id) },
+        h("b", {}, this._nameOf(id)),
+        h("span", {}, ...(from[1] === to[1] ? [signal(to[1])] : [signal(from[1]), " → ", signal(to[1])]), from[0] === to[0] ? "" : ` · ${t.nowVia(this._nameOf(to[0]))}`))))),
+      h("button", { type: "button", class: "btn", onclick: () => { memory.showChanges = false; changes.hidden = true; this._writeMemory(); } }, t.ok));
   }
 
   _renderMap() {
@@ -664,20 +1157,27 @@ class ZigbeeTopologyCard extends HTMLElement {
     this._width = map.clientWidth;
     this._registry();
     const t = this._t;
-    const layout = layoutModel(model, this._width, this._config.layout === "list", this._onlyRelays);
+    const byRoom = this._view === "rooms" && [...model.nodes.values()].some((node) => node.room);
+    const layout = byRoom ? layoutRooms(model, this._width, t.noRoom, t.controller) : layoutModel(model, this._width, this._config.layout === "list", this._onlyRelays);
     this._layoutResult = layout;
     this._height = layout.height;
     map.style.height = `${layout.height}px`;
     map.classList.toggle("list", layout.mode === "list");
+    map.classList.toggle("rooms", byRoom);
+    this._els.rooms.replaceChildren(...(layout.blocks || []).map((room) => {
+      const el = h("section", { class: "room" }, h("h3", {}, h("span", {}, room.name), h("span", {}, room.count ? t.count(room.count) : "")));
+      Object.assign(el.style, { width: `${room.w}px`, height: `${room.height}px`, transform: `translate(${room.x}px,${room.y}px)` });
+      return el;
+    }));
     map.classList.toggle("still", this._config.animation === "off");
     const first = !this._nodeEls.size;
     let order = 0;
     const seen = new Set();
 
-    const ordered = [];
+    const ordered = layout.order ? [...layout.order] : [];
     const walk = (id) => { ordered.push(model.nodes.get(id)); visibleChildren(model, id, this._onlyRelays).forEach(walk); };
-    walk(model.root.id);
-    if (!this._onlyRelays) ordered.push(...model.unlinked);
+    if (!layout.order) walk(model.root.id);
+    if (!layout.order && !this._onlyRelays) ordered.push(...model.unlinked);
 
     ordered.forEach((node) => {
       seen.add(node.id);
@@ -700,10 +1200,12 @@ class ZigbeeTopologyCard extends HTMLElement {
       el.style.transform = `translate(${position.x}px,${position.y}px)`;
       const role = isRoot ? t.controller : relay ? t.relays(node.children.length) : null;
       const weak = this._onlyRelays && !isRoot ? node.children.filter((id) => model.nodes.get(id).quality === "bad").length : 0;
-      const sub = isRoot ? role : weak ? `${t.count(node.children.length)} · ${t.weakShort(weak)}` : [node.room, relay && node.room ? t.count(node.children.length) : role].filter(Boolean).join(" · ") || this._qualityText(node);
+      const flags = isRoot ? [] : FLAGS.filter((flag) => node[flag]);
+      const route = !node.depth ? t.noRouteShort : node.parent === model.root.id ? t.directShort : t.viaShort(this._nameOf(node.parent));
+      const sub = isRoot ? role : flags.length ? t[flags.includes("offline") ? "offline" : "battery"] : byRoom ? route : weak ? `${t.count(node.children.length)} · ${t.weakShort(weak)}` : [node.room, relay && node.room ? t.count(node.children.length) : role].filter(Boolean).join(" · ") || this._qualityText(node);
       el.title = node.name;
-      el.setAttribute("aria-label", [node.name, isRoot ? role : null, node.room, relay && !isRoot ? role : null, isRoot ? null : this._linkText(node), isRoot ? null : this._qualityText(node)].filter(Boolean).join(", "));
-      el.replaceChildren(h("span", { class: "body" }, h("span", { class: "badge" }, icon(iconFor(node.name, node.device?.model, isRoot))), h("span", { class: "label" }, h("span", { class: "name" }, node.name), h("span", { class: "sub" }, sub)), isRoot ? null : bars(node.quality)));
+      el.setAttribute("aria-label", [node.name, isRoot ? role : null, node.room, relay && !isRoot ? role : null, isRoot ? null : this._linkText(node), isRoot ? null : this._qualityText(node), ...flags.map((flag) => t[flag])].filter(Boolean).join(", "));
+      el.replaceChildren(h("span", { class: "body" }, h("span", { class: "badge" }, icon(iconFor(node.name, node.device?.model, isRoot))), h("span", { class: "label" }, h("span", { class: "name" }, node.name), h("span", { class: `sub ${flags.length ? "warn" : ""}` }, sub)), ...flags.map((flag) => this._flag(flag)), isRoot ? null : bars(node.quality)));
       const old = this._previous?.nodes.get(node.id);
       if (old && (old.quality !== node.quality || old.parent !== node.parent)) el.classList.add("changed");
 
@@ -801,7 +1303,7 @@ class ZigbeeTopologyCard extends HTMLElement {
       add(this._selected);
     }
     const filtering = this._filter !== "all" || this._query;
-    const matches = (node) => (this._filter === "all" || (node !== model.root && node.quality === this._filter)) && (!this._query || `${node.name} ${node.room || ""} ${node.id}`.toLowerCase().includes(this._query));
+    const matches = (node) => (this._filter === "all" || (node !== model.root && (node[this._filter] === true || node.quality === this._filter))) && (!this._query || `${node.name} ${node.room || ""} ${node.id}`.toLowerCase().includes(this._query));
     let hits = 0;
     model.nodes.forEach((node) => {
       const hit = matches(node);
@@ -838,6 +1340,11 @@ class ZigbeeTopologyCard extends HTMLElement {
       h("div", {}, h("h3", {}, node.name), h("p", {}, [isRoot ? t.controller : null, node.room, isRoot ? t.rootText(node.children.length) : this._linkText(node)].filter(Boolean).join(" · "))),
       h("button", { type: "button", class: "round", "aria-label": t.close, title: t.close, onclick: () => this._select(null, true) }, icon("close")))];
 
+    if (!isRoot) FLAGS.filter((flag) => node[flag]).forEach((flag) => parts.push(h("p", { class: "state" }, this._flag(flag), t[flag])));
+    const change = node.depth ? this._memory?.changes.find((item) => item.id === node.id) : null;
+    const known = !isRoot && !node.depth ? this._memory?.links[node.id] : null;
+    if (change) parts.push(h("p", {}, t.before(t.quality[change.from[1]], this._nameOf(change.from[0]))));
+    if (known) parts.push(h("p", {}, t.lastKnown(t.quality[known[1]], this._nameOf(known[0]))));
     if (node.depth) {
       const path = this._pathOf(node.id);
       const hops = path.slice(0, -1);
@@ -846,6 +1353,8 @@ class ZigbeeTopologyCard extends HTMLElement {
       const weakest = hops.filter((step) => step.quality in rank).sort((a, b) => rank[a.quality] - rank[b.quality])[0];
       if (weakest && hops.length > 1) parts.push(h("p", { class: "weakest" }, t.weakest(weakest.name, model.nodes.get(weakest.parent).name)));
     }
+    const tips = isRoot ? [] : this._tips(node);
+    if (tips.length) parts.push(h("h4", {}, t.tipTitle), h("ul", { class: "tips" }, ...tips.map((tip) => h("li", {}, tip))));
     if (node.children.length) {
       parts.push(h("h4", {}, `${isRoot ? t.direct : t.carries} (${node.children.length})`), h("div", { class: "row" }, ...node.children.map((id) => {
         const child = model.nodes.get(id);
@@ -855,12 +1364,36 @@ class ZigbeeTopologyCard extends HTMLElement {
         return button;
       })));
     }
-    if (node.device?.id) parts.push(h("button", { type: "button", class: "btn", onclick: () => {
+    if (node.device?.id && document.querySelector("home-assistant")) parts.push(h("button", { type: "button", class: "btn", onclick: () => {
       window.history.pushState(null, "", `/config/devices/device/${node.device.id}`);
       window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
     } }, t.open));
     sheet.replaceChildren(...parts);
     if (wasHidden) sheet.scrollTop = 0;
+  }
+
+  /** Careful suggestions: the controller only reports good/medium/bad, so these stay hints. */
+  _tips(node) {
+    const { _t: t, _model: model } = this;
+    const tips = [];
+    if (node.offline) tips.push(t.tipOffline);
+    if (node.battery) tips.push(t.tipBattery);
+    if (!node.depth || node.offline) return tips;
+    const isWeak = (item) => item.quality === "bad" || item.rawQuality === "no_connection";
+    if (isWeak(node)) {
+      const parent = model.nodes.get(node.parent);
+      const below = new Set();
+      const collect = (id) => model.nodes.get(id).children.forEach((child) => { below.add(child); collect(child); });
+      collect(node.id);
+      const relay = node.room && [...model.nodes.values()].find((item) => item !== node && item !== parent && item !== model.root && item.depth && !below.has(item.id) && item.room === node.room && item.quality === "good" && !item.offline && (item.children.length || RELAY_MODEL.test(String(item.device?.model || "").toUpperCase())));
+      if (node.room && parent.room === node.room) tips.push(t.tipSameRoom(parent.name));
+      if (relay) tips.push(t.tipOtherRelay(relay.name));
+      else if (parent.room !== node.room || !node.room) tips.push(t.tipAddPlug(parent.name));
+    } else {
+      const weak = this._pathOf(node.id).slice(1, -1).find(isWeak);
+      if (weak) tips.push(t.tipUpstream(weak.name, this._nameOf(weak.parent)));
+    }
+    return tips;
   }
 
   _askRefresh() {

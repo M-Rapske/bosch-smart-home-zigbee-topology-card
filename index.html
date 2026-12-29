@@ -27,12 +27,21 @@
       const devices = {}, areas = {};
       Object.entries(info).forEach(([id, [room, model]]) => {
         areas[room] = { name: room };
-        devices[id] = { id, model, area_id: room, identifiers: [["bosch_shc", id]] };
+        devices[id] = { id: `demo-${id}`, model, area_id: room, identifiers: [["bosch_shc", id]] };
       });
+      const entities = {}, states = {};
+      const entity = (id, device, state, device_class) => { entities[id] = { entity_id: id, device_id: `demo-${device}`, platform: "bosch_shc" }; states[id] = { state, attributes: { device_class } }; };
+      entity("binary_sensor.fenster_bad_batterie", "f1", "on", "battery");
+      entity("binary_sensor.fenster_bad", "f1", "off", "window");
+      entity("binary_sensor.twinguard", "s2", "unavailable", "smoke");
+      const stored = {};
       card.hass = {
+        entities, states,
         language: new URLSearchParams(location.search).get("lang") || "de", devices, areas,
         services: { bosch_shc: { export_zigbee_topology: {}, refresh_zigbee_routing: {} } },
-        callWS: async ({ service }) => {
+        callWS: async ({ type, service, key, value }) => {
+          if (type === "frontend/get_user_data") return { value: stored[key] };
+          if (type === "frontend/set_user_data") { stored[key] = structuredClone(value); return null; }
           if (service === "refresh_zigbee_routing") {
             await new Promise((done) => setTimeout(done, 1800));
             const door = graph.edges.find((edge) => edge.from === "d1"); // Demo: Haustür wechselt den Weg
@@ -41,8 +50,6 @@
           return { response: { graph: structuredClone(graph) } };
         },
       };
-      // Die Demo hat keine Geräteseiten.
-      Object.values(devices).forEach((device) => { delete device.id; });
       document.querySelector("#file").addEventListener("change", ({ target }) => {
         if (target.files[0]) card.setConfig({ source: URL.createObjectURL(target.files[0]), refresh_seconds: 86400 });
       });
