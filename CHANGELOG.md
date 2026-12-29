@@ -1,8 +1,12 @@
 # Changelog
 
+## 1.1.2
+
+- Repository und Datei heißen jetzt `bosch-smart-home-zigbee-topology-card`. In HACS die alte Karte entfernen und das Repository unter der neuen Adresse hinzufügen
+
 ## 1.1.1
 
-- Neuer Name: „Bosch Smart Home ZigBee Topology Card“. Repository und Dateiname bleiben gleich
+- Neuer Name: „Bosch Smart Home ZigBee Topology Card“. Repository und Dateiname blieben in dieser Version gleich
 - **Kartentyp geändert:** `custom:bosch-smart-home-zigbee-topology-card` statt `custom:zigbee-topology-card`. Bestehende Karten müssen einmal angepasst werden
 - Anleitung nennt die benötigte Integration jetzt am Anfang
 

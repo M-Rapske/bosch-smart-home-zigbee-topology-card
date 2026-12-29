@@ -8,8 +8,8 @@
 
 <p align="center">
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS"></a>
-  <a href="https://github.com/M-Rapske/zigbee-topology-card/releases"><img src="https://img.shields.io/github/v/release/M-Rapske/zigbee-topology-card" alt="Release"></a>
-  <a href="https://github.com/M-Rapske/zigbee-topology-card/actions/workflows/validate.yml"><img src="https://github.com/M-Rapske/zigbee-topology-card/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
+  <a href="https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/releases"><img src="https://img.shields.io/github/v/release/M-Rapske/bosch-smart-home-zigbee-topology-card" alt="Release"></a>
+  <a href="https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/actions/workflows/validate.yml"><img src="https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT"></a>
 </p>
 
@@ -46,13 +46,13 @@ Zeigt für **Bosch Smart Home**, welches Gerät über welches funkt und wie gut 
 
 ## Installation über HACS
 
-[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M-Rapske&repository=zigbee-topology-card&category=plugin)
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M-Rapske&repository=bosch-smart-home-zigbee-topology-card&category=plugin)
 
 1. **HACS → ⋮ → Benutzerdefinierte Repositories** öffnen.
-2. `https://github.com/M-Rapske/zigbee-topology-card` mit Typ **Dashboard** hinzufügen.
+2. `https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card` mit Typ **Dashboard** hinzufügen.
 3. **Bosch Smart Home ZigBee Topology Card** herunterladen und die Seite neu laden.
 
-Manuell: `zigbee-topology-card.js` nach `/config/www/` kopieren und `/local/zigbee-topology-card.js` als **JavaScript-Modul** unter den Dashboard-Ressourcen eintragen.
+Manuell: `bosch-smart-home-zigbee-topology-card.js` nach `/config/www/` kopieren und `/local/bosch-smart-home-zigbee-topology-card.js` als **JavaScript-Modul** unter den Dashboard-Ressourcen eintragen.
 
 ## Konfiguration
 
@@ -72,7 +72,7 @@ Mehr ist nicht nötig. Alle Optionen:
 | `source` | – | Pfad zu einer JSON-Datei statt der direkten Abfrage |
 | `refresh_seconds` | aus, mit `source` 60 | Anzeige regelmäßig neu laden |
 
-**Umstieg von 1.0 oder 1.1.0:** Der Kartentyp hieß früher `custom:zigbee-topology-card`. Ändere ihn in der Karte auf `custom:bosch-smart-home-zigbee-topology-card`. `source` funktioniert weiter.
+**Umstieg von 1.0 oder 1.1.0:** Der Kartentyp hieß früher `custom:zigbee-topology-card`. Ändere ihn in der Karte auf `custom:bosch-smart-home-zigbee-topology-card`. `source` funktioniert weiter. Auch Repository und Datei heißen seit 1.1.2 anders: Entferne die Karte in HACS und füge das Repository unter der neuen Adresse wieder hinzu.
 
 ## Gut zu wissen
 
@@ -126,7 +126,7 @@ Shows for **Bosch Smart Home** which device connects through which, and how good
 
 **Requirements:** Home Assistant 2023.7 or later and boschshc-hass 0.10.15 or later (latest recommended). The Bosch integration built into Home Assistant is not sufficient.
 
-**Installation:** In HACS open **⋮ → Custom repositories**, add `https://github.com/M-Rapske/zigbee-topology-card` with type **Dashboard**, download the card and reload the page.
+**Installation:** In HACS open **⋮ → Custom repositories**, add `https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card` with type **Dashboard**, download the card and reload the page.
 
 ```yaml
 type: custom:bosch-smart-home-zigbee-topology-card
