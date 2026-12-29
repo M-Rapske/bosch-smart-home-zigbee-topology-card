@@ -19,7 +19,7 @@ const ICONS = Object.freeze({
   refresh: "M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z",
 });
 
-const VERSION = "1.1.0-beta.1";
+const VERSION = "1.1.0";
 const DOMAIN = "bosch_shc";
 const QUALITIES = ["good", "medium", "bad", "none"];
 const FLAGS = ["battery", "offline"];
