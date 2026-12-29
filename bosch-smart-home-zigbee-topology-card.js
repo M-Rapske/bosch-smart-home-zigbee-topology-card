@@ -19,7 +19,7 @@ const ICONS = Object.freeze({
   refresh: "M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z",
 });
 
-const VERSION = "1.1.2";
+const VERSION = "1.2.0";
 const CARD_TYPE = "bosch-smart-home-zigbee-topology-card";
 const DOMAIN = "bosch_shc";
 const QUALITIES = ["good", "medium", "bad", "none"];
@@ -98,6 +98,7 @@ const TEXT = {
     retry: "Erneut versuchen",
     badSource: "„source“ muss ein Text mit dem Pfad zur JSON-Datei sein.",
     form: {
+      language: "Sprache", languageAuto: "Wie Home Assistant",
       title: "Titel", view: "Startansicht", controller: "Name des Controllers (nur bei mehreren)", source: "JSON-Datei (leer = direkt aus Bosch SHC)",
       refresh_seconds: "Neu laden alle … Sekunden", layout: "Darstellung", animation: "Animation",
       options: { view: { routes: "Funkwege", rooms: "Räume" }, layout: { auto: "Automatisch", list: "Immer als Liste" }, animation: { all: "Alle Verbindungen", selection: "Nur ausgewähltes Gerät", off: "Aus" } },
@@ -170,6 +171,7 @@ const TEXT = {
     retry: "Try again",
     badSource: "“source” must be a text with the path to the JSON file.",
     form: {
+      language: "Language", languageAuto: "Same as Home Assistant",
       title: "Title", view: "Start view", controller: "Controller name (only if you have several)", source: "JSON file (empty = directly from Bosch SHC)",
       refresh_seconds: "Reload every … seconds", layout: "Layout", animation: "Animation",
       options: { view: { routes: "Routes", rooms: "Rooms" }, layout: { auto: "Automatic", list: "Always as a list" }, animation: { all: "All links", selection: "Selected device only", off: "Off" } },
@@ -242,6 +244,7 @@ const TEXT = {
     retry: "Réessayer",
     badSource: "« source » doit être un texte avec le chemin du fichier JSON.",
     form: {
+      language: "Langue", languageAuto: "Comme Home Assistant",
       title: "Titre", view: "Vue de départ", controller: "Nom du contrôleur (seulement s’il y en a plusieurs)", source: "Fichier JSON (vide = directement depuis Bosch SHC)",
       refresh_seconds: "Recharger toutes les … secondes", layout: "Présentation", animation: "Animation",
       options: { view: { routes: "Liaisons", rooms: "Pièces" }, layout: { auto: "Automatique", list: "Toujours en liste" }, animation: { all: "Toutes les liaisons", selection: "Appareil sélectionné seulement", off: "Désactivée" } },
@@ -314,6 +317,7 @@ const TEXT = {
     retry: "Opnieuw proberen",
     badSource: "‘source’ moet een tekst zijn met het pad naar het JSON-bestand.",
     form: {
+      language: "Taal", languageAuto: "Zoals Home Assistant",
       title: "Titel", view: "Startweergave", controller: "Naam van de centrale (alleen bij meerdere)", source: "JSON-bestand (leeg = direct uit Bosch SHC)",
       refresh_seconds: "Herladen elke … seconden", layout: "Indeling", animation: "Animatie",
       options: { view: { routes: "Routes", rooms: "Ruimtes" }, layout: { auto: "Automatisch", list: "Altijd als lijst" }, animation: { all: "Alle verbindingen", selection: "Alleen geselecteerd apparaat", off: "Uit" } },
@@ -386,6 +390,7 @@ const TEXT = {
     retry: "Riprova",
     badSource: "“source” deve essere un testo con il percorso del file JSON.",
     form: {
+      language: "Lingua", languageAuto: "Come Home Assistant",
       title: "Titolo", view: "Vista iniziale", controller: "Nome della centrale (solo se più di una)", source: "File JSON (vuoto = direttamente da Bosch SHC)",
       refresh_seconds: "Ricarica ogni … secondi", layout: "Disposizione", animation: "Animazione",
       options: { view: { routes: "Percorsi", rooms: "Stanze" }, layout: { auto: "Automatica", list: "Sempre come elenco" }, animation: { all: "Tutti i collegamenti", selection: "Solo dispositivo selezionato", off: "Disattivata" } },
@@ -458,13 +463,162 @@ const TEXT = {
     retry: "Reintentar",
     badSource: "«source» debe ser un texto con la ruta del archivo JSON.",
     form: {
+      language: "Idioma", languageAuto: "Como Home Assistant",
       title: "Título", view: "Vista inicial", controller: "Nombre de la central (solo si hay varias)", source: "Archivo JSON (vacío = directamente de Bosch SHC)",
       refresh_seconds: "Recargar cada … segundos", layout: "Disposición", animation: "Animación",
       options: { view: { routes: "Rutas", rooms: "Habitaciones" }, layout: { auto: "Automática", list: "Siempre como lista" }, animation: { all: "Todas las conexiones", selection: "Solo el dispositivo seleccionado", off: "Desactivada" } },
     },
   },
+  pl: {
+    measured: (time) => `Ostatni pomiar tutaj: ${time}`,
+    viewLabel: "Widok",
+    views: { routes: "Trasy", rooms: "Pokoje" },
+    noRoom: "Bez pokoju",
+    viaShort: (name) => `przez ${name}`,
+    directShort: "bezpośrednio do centrali",
+    noRouteShort: "brak zgłoszonej trasy",
+    battery: "Słaba bateria",
+    offline: "Niedostępne",
+    changesTitle: (n) => `Zmiany od ostatniego pomiaru: ${n}`,
+    noChanges: "Pomiar zakończony. Nic się nie zmieniło.",
+    nowVia: (name) => `teraz przez ${name}`,
+    before: (quality, name) => `Wcześniej: ${quality} przez ${name}`,
+    lastKnown: (quality, name) => `Ostatnio znane: ${quality} przez ${name}`,
+    ok: "Rozumiem",
+    tipTitle: "Co może pomóc",
+    tipOffline: "Sprawdź, czy urządzenie ma zasilanie lub sprawną baterię.",
+    tipBattery: "Wymień baterię. Słaba bateria może też pogarszać łączność.",
+    tipUpstream: (a, b) => `Słaby punkt jest między „${a}” a „${b}”, a nie przy tym urządzeniu.`,
+    tipSameRoom: (name) => `„${name}” jest w tym samym pokoju. Sprawdź, czy między nimi nie ma metalu, routera Wi-Fi lub mebli.`,
+    tipOtherRelay: (name) => `„${name}” jest w tym samym pokoju i może lepiej przekazywać sygnał. Sieć sama wybiera trasę i z czasem może ją zmienić.`,
+    tipAddPlug: (name) => `Inteligentna wtyczka w połowie drogi do „${name}” może poprawić sygnał.`,
+    title: "Sieć Zigbee",
+    loading: "Ładowanie sieci …",
+    measuring: "Odpytywanie urządzeń. Może to potrwać kilka minut …",
+    loaded: (time) => `Załadowano: ${time}`,
+    allGood: "Wszystkie urządzenia mają dobre połączenie",
+    weak: (n) => `Słabe połączenia: ${n}`,
+    unknownCount: (n) => `Urządzenia bez danych: ${n}`,
+    noWeak: "Brak słabych połączeń",
+    filters: { all: "Wszystkie", good: "Dobry", medium: "Średni", bad: "Słaby", none: "Nieznany" },
+    quality: { good: "Sygnał dobry", medium: "Sygnał średni", bad: "Sygnał słaby", none: "Sygnał nieznany", no_connection: "Brak połączenia" },
+    onlyRelays: "Tylko pośredniczące",
+    weakShort: (n) => `słabe: ${n}`,
+    search: "Szukaj urządzenia lub pokoju",
+    filterLabel: "Filtruj według sygnału",
+    controller: "Centrala",
+    count: (n) => `Urządzenia: ${n}`,
+    relays: (n) => `Przekazuje dla urządzeń: ${n}`,
+    unlinkedTitle: "Bez zgłoszonego połączenia",
+    unlinkedHint: "Te urządzenia nie zgłosiły trasy podczas ostatniego pomiaru. To normalne w przypadku urządzeń na baterie, które przez większość czasu śpią.",
+    viaRoot: (name) => `Łączy się bezpośrednio z centralą „${name}”.`,
+    via: (name) => `Łączy się przez „${name}”.`,
+    noRoute: "Podczas ostatniego pomiaru nie zgłoszono trasy do centrali.",
+    rootText: (n) => `Urządzenia połączone bezpośrednio: ${n}.`,
+    path: "Trasa do centrali",
+    weakest: (a, b) => `Najsłabszy odcinek: ${a} → ${b}`,
+    carries: "Przekazuje dla",
+    direct: "Połączone bezpośrednio",
+    open: "Otwórz w Home Assistant",
+    close: "Zamknij",
+    refresh: "Odśwież",
+    askTitle: "Zmierzyć połączenia ponownie?",
+    askText: "Każde urządzenie zostanie odpytane drogą radiową. Zużywa to trochę energii z baterii.",
+    askMeasure: "Zmierz ponownie",
+    askReload: "Tylko odśwież widok",
+    cancel: "Anuluj",
+    noMatch: "Żadne urządzenie nie pasuje do wyszukiwania.",
+    errorTitle: "Nie udało się załadować sieci",
+    noService: "Nie znaleziono akcji „bosch_shc.export_zigbee_topology”. Zainstaluj integrację boschshc-hass (od wersji 0.10.15) przez HACS albo podaj plik JSON w polu „source”.",
+    noHass: "Bez Home Assistant pole „source” musi wskazywać plik JSON.",
+    badFormat: "Dane nie zawierają list „nodes” i „edges”.",
+    empty: "Dane nie zawierają żadnych urządzeń.",
+    retry: "Spróbuj ponownie",
+    badSource: "Pole „source” musi być tekstem ze ścieżką do pliku JSON.",
+    form: {
+      language: "Język", languageAuto: "Jak w Home Assistant",
+      title: "Tytuł", view: "Widok początkowy", controller: "Nazwa centrali (tylko gdy jest ich kilka)", source: "Plik JSON (puste = bezpośrednio z Bosch SHC)",
+      refresh_seconds: "Odświeżaj co … sekund", layout: "Układ", animation: "Animacja",
+      options: { view: { routes: "Trasy", rooms: "Pokoje" }, layout: { auto: "Automatyczny", list: "Zawsze jako lista" }, animation: { all: "Wszystkie połączenia", selection: "Tylko wybrane urządzenie", off: "Wyłączona" } },
+    },
+  },
+  pt: {
+    measured: (time) => `Última medição aqui: ${time}`,
+    viewLabel: "Vista",
+    views: { routes: "Rotas", rooms: "Divisões" },
+    noRoom: "Sem divisão",
+    viaShort: (name) => `através de ${name}`,
+    directShort: "direto à central",
+    noRouteShort: "sem rota comunicada",
+    battery: "Bateria fraca",
+    offline: "Inacessível",
+    changesTitle: (n) => (n === 1 ? "1 alteração desde a última medição" : `${n} alterações desde a última medição`),
+    noChanges: "Medição concluída. Nada mudou.",
+    nowVia: (name) => `agora através de ${name}`,
+    before: (quality, name) => `Antes: ${quality} através de ${name}`,
+    lastKnown: (quality, name) => `Último estado conhecido: ${quality} através de ${name}`,
+    ok: "Entendido",
+    tipTitle: "O que pode ajudar",
+    tipOffline: "Verifique se o dispositivo tem corrente ou uma bateria carregada.",
+    tipBattery: "Troque a bateria. Uma bateria fraca também pode afetar o sinal.",
+    tipUpstream: (a, b) => `O ponto fraco está entre “${a}” e “${b}”, não neste dispositivo.`,
+    tipSameRoom: (name) => `“${name}” está na mesma divisão. Verifique se há metal, um router Wi-Fi ou móveis pelo meio.`,
+    tipOtherRelay: (name) => `“${name}” está na mesma divisão e poderá retransmitir melhor. A rede escolhe a rota sozinha e pode alterá-la com o tempo.`,
+    tipAddPlug: (name) => `Uma tomada inteligente a meio caminho de “${name}” pode melhorar o sinal.`,
+    title: "Rede Zigbee",
+    loading: "A carregar a rede …",
+    measuring: "A consultar os dispositivos. Pode demorar alguns minutos …",
+    loaded: (time) => `Carregado às ${time}`,
+    allGood: "Todos os dispositivos estão bem ligados",
+    weak: (n) => (n === 1 ? "1 ligação fraca" : `${n} ligações fracas`),
+    unknownCount: (n) => (n === 1 ? "1 dispositivo sem dados" : `${n} dispositivos sem dados`),
+    noWeak: "Nenhuma ligação fraca",
+    filters: { all: "Todos", good: "Bom", medium: "Médio", bad: "Fraco", none: "Desconhecido" },
+    quality: { good: "Sinal bom", medium: "Sinal médio", bad: "Sinal fraco", none: "Sinal desconhecido", no_connection: "Sem ligação" },
+    onlyRelays: "Só repetidores",
+    weakShort: (n) => (n === 1 ? "1 fraca" : `${n} fracas`),
+    search: "Procurar dispositivo ou divisão",
+    filterLabel: "Filtrar por sinal",
+    controller: "Central",
+    count: (n) => (n === 1 ? "1 dispositivo" : `${n} dispositivos`),
+    relays: (n) => (n === 1 ? "Repetidor para 1 dispositivo" : `Repetidor para ${n} dispositivos`),
+    unlinkedTitle: "Sem ligação comunicada",
+    unlinkedHint: "Estes dispositivos não comunicaram uma rota na última medição. É normal em dispositivos a bateria, que dormem quase sempre.",
+    viaRoot: (name) => `Comunica diretamente com a central “${name}”.`,
+    via: (name) => `Comunica através de “${name}”.`,
+    noRoute: "Não comunicou uma rota até à central na última medição.",
+    rootText: (n) => (n === 1 ? "1 dispositivo está ligado diretamente." : `${n} dispositivos estão ligados diretamente.`),
+    path: "Rota até à central",
+    weakest: (a, b) => `Ponto mais fraco: ${a} → ${b}`,
+    carries: "Retransmite para",
+    direct: "Ligados diretamente",
+    open: "Abrir no Home Assistant",
+    close: "Fechar",
+    refresh: "Atualizar",
+    askTitle: "Medir novamente as ligações?",
+    askText: "Cada dispositivo é contactado por rádio. Isso gasta um pouco de bateria.",
+    askMeasure: "Medir novamente",
+    askReload: "Recarregar só a vista",
+    cancel: "Cancelar",
+    noMatch: "Nenhum dispositivo corresponde à pesquisa.",
+    errorTitle: "Não foi possível carregar a rede",
+    noService: "A ação “bosch_shc.export_zigbee_topology” não foi encontrada. Instale a integração boschshc-hass (0.10.15 ou posterior) através do HACS ou indique um ficheiro JSON em “source”.",
+    noHass: "Sem o Home Assistant, “source” tem de indicar um ficheiro JSON.",
+    badFormat: "Os dados não contêm as listas “nodes” e “edges”.",
+    empty: "Os dados não contêm dispositivos.",
+    retry: "Tentar novamente",
+    badSource: "“source” tem de ser um texto com o caminho do ficheiro JSON.",
+    form: {
+      language: "Idioma", languageAuto: "Como no Home Assistant",
+      title: "Título", view: "Vista inicial", controller: "Nome da central (só se houver várias)", source: "Ficheiro JSON (vazio = diretamente do Bosch SHC)",
+      refresh_seconds: "Recarregar a cada … segundos", layout: "Disposição", animation: "Animação",
+      options: { view: { routes: "Rotas", rooms: "Divisões" }, layout: { auto: "Automática", list: "Sempre como lista" }, animation: { all: "Todas as ligações", selection: "Só o dispositivo selecionado", off: "Desligada" } },
+    },
+  },
 };
 
+/** Names for the language option, each in its own language. */
+const LANGUAGES = { de: "Deutsch", en: "English", fr: "Français", nl: "Nederlands", it: "Italiano", es: "Español", pl: "Polski", pt: "Português" };
 const textFor = (language) => TEXT[String(language || "de").toLowerCase().slice(0, 2)] || TEXT.en;
 const pageLanguage = () => document.querySelector("home-assistant")?.hass?.language || document.documentElement.lang || navigator.language;
 
@@ -847,6 +1001,7 @@ class ZigbeeTopologyCard extends HTMLElement {
         select("view", ["routes", "rooms"]),
         select("layout", ["auto", "list"]),
         select("animation", ["all", "selection", "off"]),
+        { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: form.languageAuto }, ...Object.entries(LANGUAGES).map(([value, label]) => ({ value, label }))] } } },
         { name: "controller", selector: { text: {} } },
         { name: "source", selector: { text: {} } },
         { name: "refresh_seconds", selector: { number: { min: 10, mode: "box" } } },
@@ -874,10 +1029,17 @@ class ZigbeeTopologyCard extends HTMLElement {
     this._onScheme = () => this._applyTheme();
   }
 
+  /** The configured language wins, otherwise the card follows Home Assistant. */
+  get _language() {
+    const chosen = this._config?.language;
+    return chosen && chosen !== "auto" ? String(chosen) : this._hass?.locale?.language || this._hass?.language || pageLanguage();
+  }
+
   setConfig(config) {
     if (config?.source !== undefined && config.source !== null && typeof config.source !== "string") throw new Error(this._t.badSource);
     const before = this._config;
     this._config = { view: "routes", layout: "auto", animation: "all", ...config };
+    this._t = textFor(this._language);
     if (!before || before.view !== this._config.view) this._view = this._config.view === "rooms" ? "rooms" : "routes";
     if (before && (before.source !== this._config.source || before.controller !== this._config.controller)) this._memory = null;
     if (!this.isConnected) return;
@@ -889,8 +1051,7 @@ class ZigbeeTopologyCard extends HTMLElement {
   set hass(hass) {
     const before = this._hass;
     this._hass = hass;
-    const language = hass?.locale?.language || hass?.language;
-    const text = language ? textFor(language) : this._t;
+    const text = textFor(this._language);
     const languageChanged = text !== this._t;
     this._t = text;
     if (!this._els) return;
@@ -1115,8 +1276,8 @@ class ZigbeeTopologyCard extends HTMLElement {
     model.nodes.forEach((node) => { if (node !== model.root) { counts[node.quality] += 1; FLAGS.forEach((flag) => { counts[flag] += Number(node[flag]); }); } });
     const parts = [counts.bad ? t.weak(counts.bad) : counts.none || counts.medium ? t.noWeak : t.allGood];
     if (counts.none) parts.push(t.unknownCount(counts.none));
-    const locale = this._hass?.locale?.language || document.documentElement.lang || undefined;
-    const format = (date) => date.toLocaleString(locale, { ...(date.toDateString() === new Date().toDateString() ? {} : { day: "2-digit", month: "2-digit" }), hour: "2-digit", minute: "2-digit" });
+    const locale = this._language;
+    const format = (date) => date.toLocaleString(LANGUAGES[locale.slice(0, 2)] ? locale : "en", { ...(date.toDateString() === new Date().toDateString() ? {} : { day: "2-digit", month: "2-digit" }), hour: "2-digit", minute: "2-digit" });
     const time = this._memory?.measuredAt ? t.measured(format(new Date(this._memory.measuredAt))) : t.loaded(format(this._loadedAt));
     this._setStatus(this._error || `${parts.join(" · ")} · ${time}`, Boolean(this._error));
 

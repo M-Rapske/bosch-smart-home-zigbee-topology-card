@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Sprache in der Karte wählbar (`language`), Standard ist die Sprache von Home Assistant
+- Neu: Polnisch und Portugiesisch, damit acht Sprachen
+- Vollständige Anleitung auf Deutsch und Englisch, dazu Anleitungen auf Französisch, Niederländisch, Italienisch, Spanisch, Polnisch und Portugiesisch
+
+**English:** Card language can be selected (`language`), added Polish and Portuguese, full documentation in German and English plus six more languages.
+
 ## 1.1.2
 
 - Repository und Datei heißen jetzt `bosch-smart-home-zigbee-topology-card`. In HACS die alte Karte entfernen und das Repository unter der neuen Adresse hinzufügen
