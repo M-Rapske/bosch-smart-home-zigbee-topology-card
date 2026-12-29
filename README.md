@@ -57,7 +57,7 @@ Manuell: `zigbee-topology-card.js` nach `/config/www/` kopieren und `/local/zigb
 ## Konfiguration
 
 ```yaml
-type: custom:zigbee-topology-card
+type: custom:bosch-smart-home-zigbee-topology-card
 ```
 
 Mehr ist nicht nötig. Alle Optionen:
@@ -72,7 +72,7 @@ Mehr ist nicht nötig. Alle Optionen:
 | `source` | – | Pfad zu einer JSON-Datei statt der direkten Abfrage |
 | `refresh_seconds` | aus, mit `source` 60 | Anzeige regelmäßig neu laden |
 
-Konfigurationen aus Version 1.0 mit `source` funktionieren weiter.
+**Umstieg von 1.0 oder 1.1.0:** Der Kartentyp hieß früher `custom:zigbee-topology-card`. Ändere ihn in der Karte auf `custom:bosch-smart-home-zigbee-topology-card`. `source` funktioniert weiter.
 
 ## Gut zu wissen
 
@@ -129,7 +129,7 @@ Shows for **Bosch Smart Home** which device connects through which, and how good
 **Installation:** In HACS open **⋮ → Custom repositories**, add `https://github.com/M-Rapske/zigbee-topology-card` with type **Dashboard**, download the card and reload the page.
 
 ```yaml
-type: custom:zigbee-topology-card
+type: custom:bosch-smart-home-zigbee-topology-card
 ```
 
 | Option | Default | Meaning |

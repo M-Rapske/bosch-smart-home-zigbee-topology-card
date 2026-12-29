@@ -16,14 +16,14 @@
   <body>
     <main>
       <p>Vorschau mit Beispieldaten. Eigene JSON-Datei: <input id="file" type="file" accept=".json,application/json" aria-label="Eigene JSON-Datei"></p>
-      <zigbee-topology-card></zigbee-topology-card>
+      <bosch-smart-home-zigbee-topology-card></bosch-smart-home-zigbee-topology-card>
     </main>
     <script type="module" src="./zigbee-topology-card.js"></script>
     <script type="module">
       // Beispielnetz im Format von bosch_shc.export_zigbee_topology
       const graph = {"nodes": [{"id": "controller", "name": "Smart Home Controller"}, {"id": "p1", "name": "Steckdose Flur"}, {"id": "p2", "name": "Licht Küche"}, {"id": "p3", "name": "Rollladen Wohnzimmer"}, {"id": "p5", "name": "Steckdose Schlafzimmer"}, {"id": "p4", "name": "Zwischenstecker Büro"}, {"id": "d1", "name": "Haustür"}, {"id": "r1", "name": "Rauchmelder Flur"}, {"id": "f1", "name": "Fenster Bad"}, {"id": "b1", "name": "Bewegungsmelder Büro"}, {"id": "t1", "name": "Heizkörperthermostat Büro"}, {"id": "f3", "name": "Fenster Küche"}, {"id": "w1", "name": "Wassermelder Spülmaschine"}, {"id": "t2", "name": "Heizkörperthermostat Wohnzimmer"}, {"id": "f4", "name": "Terrassentür"}, {"id": "s3", "name": "Universalschalter Sofa"}, {"id": "t3", "name": "Raumthermostat Schlafzimmer"}, {"id": "f5", "name": "Fenster Schlafzimmer links"}, {"id": "s1", "name": "Bewegungsmelder Garten"}, {"id": "s2", "name": "Twinguard Kinderzimmer"}], "edges": [{"from": "p1", "to": "controller", "quality": "good"}, {"from": "p2", "to": "controller", "quality": "medium"}, {"from": "p3", "to": "controller", "quality": "good"}, {"from": "p5", "to": "controller", "quality": "good"}, {"from": "p4", "to": "p1", "quality": "good"}, {"from": "d1", "to": "p1", "quality": "bad"}, {"from": "r1", "to": "p1", "quality": "good"}, {"from": "f1", "to": "p1", "quality": "good"}, {"from": "b1", "to": "p4", "quality": "good"}, {"from": "t1", "to": "p4", "quality": "medium"}, {"from": "f3", "to": "p2", "quality": "no_connection"}, {"from": "w1", "to": "p2", "quality": "good"}, {"from": "t2", "to": "p3", "quality": "good"}, {"from": "f4", "to": "p3", "quality": "good"}, {"from": "s3", "to": "p3", "quality": "good"}, {"from": "t3", "to": "p5", "quality": "good"}, {"from": "f5", "to": "p5", "quality": "medium"}]};
       const info = {"controller": ["Flur", "SHC2"], "p1": ["Flur", "PLUG_COMPACT"], "p2": ["Küche", "MICROMODULE_LIGHT_CONTROL"], "p3": ["Wohnzimmer", "MICROMODULE_SHUTTER"], "p5": ["Schlafzimmer", "PLUG_COMPACT"], "p4": ["Büro", "PLUG_COMPACT"], "d1": ["Flur", "SWD2"], "r1": ["Flur", "SMOKE_DETECTOR2"], "f1": ["Bad", "SWD2_PLUS"], "b1": ["Büro", "MD2"], "t1": ["Büro", "TRV_GEN2"], "f3": ["Küche", "SWD2"], "w1": ["Küche", "WLS"], "t2": ["Wohnzimmer", "TRV_GEN2"], "f4": ["Wohnzimmer", "SWD2_PLUS"], "s3": ["Wohnzimmer", "SWITCH2"], "t3": ["Schlafzimmer", "RTH2_BAT"], "f5": ["Schlafzimmer", "SWD2"], "s1": ["Garten", "MD2"], "s2": ["Kinderzimmer", "TWINGUARD"]};
-      const card = document.querySelector("zigbee-topology-card");
+      const card = document.querySelector("bosch-smart-home-zigbee-topology-card");
       const devices = {}, areas = {};
       Object.entries(info).forEach(([id, [room, model]]) => {
         areas[room] = { name: room };
