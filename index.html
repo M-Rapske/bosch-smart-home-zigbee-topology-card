@@ -1,93 +1,51 @@
 <!doctype html>
 <html lang="de">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#09151b" />
-    <title>Zigbee-Topologie</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Zigbee Topology Card – Vorschau</title>
+    <style>
+      :root { color-scheme: light dark; --primary-color:#0277bd; --primary-text-color:#16242b; --secondary-text-color:#5b6a72; --card-background-color:#fff; --page:#eef2f4; }
+      @media (prefers-color-scheme: dark) { :root { --primary-color:#0288d1; --primary-text-color:#e8f0f3; --secondary-text-color:#a3b2ba; --card-background-color:#18232a; --page:#0e161b; } }
+      body { margin:0; padding:16px; background:var(--page); color:var(--primary-text-color); font-family:system-ui,sans-serif; }
+      main { max-width:1360px; margin:0 auto; }
+      p { margin:0 4px 14px; font-size:14px; line-height:1.5; color:var(--secondary-text-color); }
+      input { font:inherit; max-width:100%; }
+    </style>
   </head>
   <body>
-    <main class="app-shell">
-      <header class="hero">
-        <div>
-          <p class="eyebrow">BOSCH SMART HOME · ZIGBEE</p>
-          <h1>Topologie im Blick</h1>
-          <p class="intro">Eine interaktive Cluster-Karte der Funkverbindungen. Jeder farbige Bereich zeigt einen eigenen Pfad zum Controller.</p>
-        </div>
-        <div class="source-card">
-          <form id="source-form" class="source-form">
-            <label for="source-url">JSON-Quelle</label>
-            <div class="source-row">
-              <input id="source-url" type="text" value="./zigbee_topology.json" spellcheck="false" />
-              <button type="submit" class="button button-primary">Laden</button>
-            </div>
-          </form>
-          <label class="file-picker" for="file-input">
-            <span>Datei auswählen</span>
-            <input id="file-input" type="file" accept="application/json,.json" />
-          </label>
-          <p id="source-status" class="source-status" role="status">Bereit zum Laden der Topologie.</p>
-        </div>
-      </header>
-
-      <section class="stat-grid" aria-label="Zusammenfassung">
-        <article class="stat-card"><span>Geräte</span><strong id="stat-nodes">–</strong></article>
-        <article class="stat-card"><span>Verbindungen</span><strong id="stat-edges">–</strong></article>
-        <article class="stat-card"><span>Cluster</span><strong id="stat-clusters">–</strong></article>
-        <article class="stat-card alert-card">
-          <span>Schlechte Pfade</span>
-          <strong id="stat-alerts">–</strong>
-          <ul id="stat-alerts-detail" class="weak-path-list" aria-label="Schlechte Verbindungen"></ul>
-        </article>
-      </section>
-
-      <section class="workspace" aria-label="Topologie">
-        <div class="graph-panel">
-          <div class="graph-toolbar">
-            <div>
-              <h2>Zigbee-Netzwerk</h2>
-            </div>
-            <div class="toolbar-actions">
-              <label class="search"><span class="sr-only">Gerät suchen</span><input id="search-input" type="search" placeholder="Gerät suchen …" /></label>
-              <button id="reset-view" type="button" class="button button-quiet">Ansicht zentrieren</button>
-            </div>
-          </div>
-
-          <div class="legend" aria-label="Legende">
-            <span><i class="legend-line good"></i>gut</span>
-            <span><i class="legend-line medium"></i>mittel</span>
-            <span><i class="legend-line bad"></i>schlecht</span>
-            <span><i class="legend-node"></i>Router / Verteiler</span>
-          </div>
-
-          <div id="graph-stage" class="graph-stage">
-            <svg id="topology" viewBox="0 0 2400 2000" role="img" aria-label="Interaktive Zigbee-Topologie; mit dem Mausrad zoomen und zum Verschieben ziehen.">
-              <defs>
-                <filter id="glow-good" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-                <pattern id="dot-grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" /></pattern>
-              </defs>
-              <rect class="graph-background" x="0" y="0" width="2400" height="2000" />
-              <rect class="graph-grid" x="0" y="0" width="2400" height="2000" fill="url(#dot-grid)" />
-              <g id="graph-content"></g>
-            </svg>
-            <div id="empty-state" class="empty-state"><strong>Topologie wird geladen …</strong><span>Alternativ oben eine JSON-Datei auswählen.</span></div>
-          </div>
-          <p class="canvas-hint">Mausrad zum Zoomen · Ziehen zum Verschieben · Gerät anklicken für Details</p>
-        </div>
-
-        <aside class="details-panel" aria-live="polite">
-          <p class="eyebrow">AUSWAHL</p>
-          <div id="device-details" class="device-details">
-            <div class="detail-placeholder">
-              <div class="placeholder-icon">⌘</div>
-              <h2>Ein Gerät auswählen</h2>
-              <p>Klicke auf einen Knoten, um seine Verbindung und Nachbarn zu sehen.</p>
-            </div>
-          </div>
-        </aside>
-      </section>
+    <main>
+      <p>Vorschau mit Beispieldaten. Eigene JSON-Datei: <input id="file" type="file" accept=".json,application/json" aria-label="Eigene JSON-Datei"></p>
+      <zigbee-topology-card></zigbee-topology-card>
     </main>
-    <script src="./app.js"></script>
+    <script type="module" src="./zigbee-topology-card.js"></script>
+    <script type="module">
+      // Beispielnetz im Format von bosch_shc.export_zigbee_topology
+      const graph = {"nodes": [{"id": "controller", "name": "Smart Home Controller"}, {"id": "p1", "name": "Steckdose Flur"}, {"id": "p2", "name": "Licht Küche"}, {"id": "p3", "name": "Rollladen Wohnzimmer"}, {"id": "p5", "name": "Steckdose Schlafzimmer"}, {"id": "p4", "name": "Zwischenstecker Büro"}, {"id": "d1", "name": "Haustür"}, {"id": "r1", "name": "Rauchmelder Flur"}, {"id": "f1", "name": "Fenster Bad"}, {"id": "b1", "name": "Bewegungsmelder Büro"}, {"id": "t1", "name": "Heizkörperthermostat Büro"}, {"id": "f3", "name": "Fenster Küche"}, {"id": "w1", "name": "Wassermelder Spülmaschine"}, {"id": "t2", "name": "Heizkörperthermostat Wohnzimmer"}, {"id": "f4", "name": "Terrassentür"}, {"id": "s3", "name": "Universalschalter Sofa"}, {"id": "t3", "name": "Raumthermostat Schlafzimmer"}, {"id": "f5", "name": "Fenster Schlafzimmer links"}, {"id": "s1", "name": "Bewegungsmelder Garten"}, {"id": "s2", "name": "Twinguard Kinderzimmer"}], "edges": [{"from": "p1", "to": "controller", "quality": "good"}, {"from": "p2", "to": "controller", "quality": "medium"}, {"from": "p3", "to": "controller", "quality": "good"}, {"from": "p5", "to": "controller", "quality": "good"}, {"from": "p4", "to": "p1", "quality": "good"}, {"from": "d1", "to": "p1", "quality": "bad"}, {"from": "r1", "to": "p1", "quality": "good"}, {"from": "f1", "to": "p1", "quality": "good"}, {"from": "b1", "to": "p4", "quality": "good"}, {"from": "t1", "to": "p4", "quality": "medium"}, {"from": "f3", "to": "p2", "quality": "no_connection"}, {"from": "w1", "to": "p2", "quality": "good"}, {"from": "t2", "to": "p3", "quality": "good"}, {"from": "f4", "to": "p3", "quality": "good"}, {"from": "s3", "to": "p3", "quality": "good"}, {"from": "t3", "to": "p5", "quality": "good"}, {"from": "f5", "to": "p5", "quality": "medium"}]};
+      const info = {"controller": ["Flur", "SHC2"], "p1": ["Flur", "PLUG_COMPACT"], "p2": ["Küche", "MICROMODULE_LIGHT_CONTROL"], "p3": ["Wohnzimmer", "MICROMODULE_SHUTTER"], "p5": ["Schlafzimmer", "PLUG_COMPACT"], "p4": ["Büro", "PLUG_COMPACT"], "d1": ["Flur", "SWD2"], "r1": ["Flur", "SMOKE_DETECTOR2"], "f1": ["Bad", "SWD2_PLUS"], "b1": ["Büro", "MD2"], "t1": ["Büro", "TRV_GEN2"], "f3": ["Küche", "SWD2"], "w1": ["Küche", "WLS"], "t2": ["Wohnzimmer", "TRV_GEN2"], "f4": ["Wohnzimmer", "SWD2_PLUS"], "s3": ["Wohnzimmer", "SWITCH2"], "t3": ["Schlafzimmer", "RTH2_BAT"], "f5": ["Schlafzimmer", "SWD2"], "s1": ["Garten", "MD2"], "s2": ["Kinderzimmer", "TWINGUARD"]};
+      const card = document.querySelector("zigbee-topology-card");
+      const devices = {}, areas = {};
+      Object.entries(info).forEach(([id, [room, model]]) => {
+        areas[room] = { name: room };
+        devices[id] = { id, model, area_id: room, identifiers: [["bosch_shc", id]] };
+      });
+      card.hass = {
+        language: new URLSearchParams(location.search).get("lang") || "de", devices, areas,
+        services: { bosch_shc: { export_zigbee_topology: {}, refresh_zigbee_routing: {} } },
+        callWS: async ({ service }) => {
+          if (service === "refresh_zigbee_routing") {
+            await new Promise((done) => setTimeout(done, 1800));
+            const door = graph.edges.find((edge) => edge.from === "d1"); // Demo: Haustür wechselt den Weg
+            if (door.quality === "bad") { door.to = "p3"; door.quality = "good"; } else { door.to = "p1"; door.quality = "bad"; }
+          }
+          return { response: { graph: structuredClone(graph) } };
+        },
+      };
+      // Die Demo hat keine Geräteseiten.
+      Object.values(devices).forEach((device) => { delete device.id; });
+      document.querySelector("#file").addEventListener("change", ({ target }) => {
+        if (target.files[0]) card.setConfig({ source: URL.createObjectURL(target.files[0]), refresh_seconds: 86400 });
+      });
+    </script>
   </body>
 </html>

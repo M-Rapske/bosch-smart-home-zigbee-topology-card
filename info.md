@@ -1,5 +1,5 @@
 # Zigbee Topology Card
 
-Visualisiert eine Zigbee-Topologie aus einer JSON-Datei als interaktive, räumlich getrennte Clusteransicht.
+Zeigt für Bosch Smart Home, welches Gerät über welches funkt und wie gut das Signal ist.
 
 Konfiguration und Installation stehen in der [README](README.md).
