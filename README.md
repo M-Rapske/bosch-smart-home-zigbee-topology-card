@@ -2,7 +2,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/dark_logo.png">
-    <img src="images/logo.png" alt="Zigbee Topology Card" width="530">
+    <img src="images/logo.png" alt="Bosch Smart Home ZigBee Topology Card" width="530">
   </picture>
 </p>
 
@@ -13,11 +13,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT"></a>
 </p>
 
-# Zigbee Topology Card
+# Bosch Smart Home ZigBee Topology Card
 
 **Deutsch** · [English](#english)
 
-Zeigt für **Bosch Smart Home**, welches Gerät über welches funkt und wie gut das Signal ist. Die Karte gehört zur Integration [boschshc-hass](https://github.com/tschamm/boschshc-hass) von tschamm und mosandlt.
+Zeigt für **Bosch Smart Home**, welches Gerät über welches funkt und wie gut das Signal ist. Die Karte ist für die Integration **[Bosch Smart Home Controller (boschshc-hass)](https://github.com/tschamm/boschshc-hass)** von tschamm und mosandlt gemacht. Für Zigbee2MQTT oder ZHA ist sie nicht gedacht.
+
+> Inoffizielles Community-Projekt. Nicht mit Bosch verbunden und nicht von Bosch unterstützt.
 
 ![Funkwege](images/screenshot.png)
 
@@ -48,7 +50,7 @@ Zeigt für **Bosch Smart Home**, welches Gerät über welches funkt und wie gut 
 
 1. **HACS → ⋮ → Benutzerdefinierte Repositories** öffnen.
 2. `https://github.com/M-Rapske/zigbee-topology-card` mit Typ **Dashboard** hinzufügen.
-3. **Zigbee Topology Card** herunterladen und die Seite neu laden.
+3. **Bosch Smart Home ZigBee Topology Card** herunterladen und die Seite neu laden.
 
 Manuell: `zigbee-topology-card.js` nach `/config/www/` kopieren und `/local/zigbee-topology-card.js` als **JavaScript-Modul** unter den Dashboard-Ressourcen eintragen.
 
@@ -118,7 +120,9 @@ actions:
 
 ## English
 
-Shows for **Bosch Smart Home** which device connects through which, and how good the signal is. The card works with the [boschshc-hass](https://github.com/tschamm/boschshc-hass) integration by tschamm and mosandlt.
+Shows for **Bosch Smart Home** which device connects through which, and how good the signal is. The card is made for the **[Bosch Smart Home Controller (boschshc-hass)](https://github.com/tschamm/boschshc-hass)** integration by tschamm and mosandlt. It is not meant for Zigbee2MQTT or ZHA.
+
+> Unofficial community project, not affiliated with or endorsed by Bosch.
 
 **Requirements:** Home Assistant 2023.7 or later and boschshc-hass 0.10.15 or later (latest recommended). The Bosch integration built into Home Assistant is not sufficient.
 

@@ -19,7 +19,7 @@ const ICONS = Object.freeze({
   refresh: "M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z",
 });
 
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 const DOMAIN = "bosch_shc";
 const QUALITIES = ["good", "medium", "bad", "none"];
 const FLAGS = ["battery", "offline"];
@@ -1413,10 +1413,10 @@ if (!customElements.get("zigbee-topology-card")) {
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "zigbee-topology-card",
-    name: "Zigbee Topology Card",
+    name: "Bosch Smart Home ZigBee Topology Card",
     description: textFor(navigator.language) === TEXT.de ? "Zeigt, welches Bosch-Smart-Home-Gerät über welches funkt und wie gut das Signal ist" : "Shows which Bosch Smart Home device connects through which, and how good the signal is",
     preview: true,
     documentationURL: "https://github.com/M-Rapske/zigbee-topology-card",
   });
-  console.info(`%c Zigbee Topology Card %c ${VERSION} `, "background:#0288d1;color:#fff;border-radius:4px 0 0 4px", "background:#37474f;color:#fff;border-radius:0 4px 4px 0");
+  console.info(`%c Bosch Smart Home ZigBee Topology Card %c ${VERSION} `, "background:#0288d1;color:#fff;border-radius:4px 0 0 4px", "background:#37474f;color:#fff;border-radius:0 4px 4px 0");
 }

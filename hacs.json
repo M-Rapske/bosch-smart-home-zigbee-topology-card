@@ -1,5 +1,5 @@
 {
-  "name": "Zigbee Topology Card",
+  "name": "Bosch Smart Home ZigBee Topology Card",
   "content_in_root": true,
   "filename": "zigbee-topology-card.js",
   "render_readme": true,

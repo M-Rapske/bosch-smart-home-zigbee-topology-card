@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Neuer Name: „Bosch Smart Home ZigBee Topology Card“. Kartentyp (`custom:zigbee-topology-card`) und Repository bleiben gleich, bestehende Dashboards funktionieren weiter
+- Anleitung nennt die benötigte Integration jetzt am Anfang
+
 ## 1.1.0
 
 ### Neu
