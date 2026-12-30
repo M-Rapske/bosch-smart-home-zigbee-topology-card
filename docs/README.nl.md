@@ -25,6 +25,7 @@ Handmatig: kopieer `bosch-smart-home-zigbee-topology-card.js` naar `/config/www/
 - Twee weergaven: **Routes** (wie communiceert via wie) en **Ruimtes** (wat is waar)
 - Boomstructuur van centrale tot apparaat, op telefoons als lijst
 - Ruimte en apparaattype komen uit Home Assistant
+- Klap de apparaten achter een verdeler afzonderlijk of allemaal tegelijk in
 - Tik op een apparaat voor de volledige route en het zwakste punt
 - Voor/na: lijst met wijzigingen na een meting
 - Meldt zwakke batterijen en onbereikbare apparaten

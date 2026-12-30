@@ -15,11 +15,12 @@ const ICONS = Object.freeze({
   battery: "M13 14h-2V8h2m0 10h-2v-2h2m3.67-12H15V2H9v2H7.33A1.33 1.33 0 0 0 6 5.33v15.34C6 21.4 6.6 22 7.33 22h9.34A1.33 1.33 0 0 0 18 20.67V5.33C18 4.6 17.4 4 16.67 4",
   offline: "M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20m0 2c1.85 0 3.55.63 4.9 1.69L5.69 16.9A8 8 0 0 1 12 4m0 16a7.9 7.9 0 0 1-4.9-1.69L18.31 7.1A8 8 0 0 1 12 20",
   search: "M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5l-1.5 1.5l-5-5v-.79l-.27-.27A6.5 6.5 0 1 1 9.5 3m0 2a4.5 4.5 0 1 0 0 9a4.5 4.5 0 0 0 0-9",
+  chevron: "M7.41 8.58L12 13.17l4.59-4.59L18 10l-6 6l-6-6z",
   close: "M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z",
   refresh: "M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z",
 });
 
-const VERSION = "1.2.2";
+const VERSION = "1.3.0";
 const CARD_TYPE = "bosch-smart-home-zigbee-topology-card";
 const DOMAIN = "bosch_shc";
 const QUALITIES = ["good", "medium", "bad", "none"];
@@ -70,6 +71,11 @@ const TEXT = {
     noWeak: "Keine schwache Verbindung",
     filters: { all: "Alle", good: "Gut", medium: "Mittel", bad: "Schwach", none: "Unbekannt" },
     quality: { good: "Signal gut", medium: "Signal mittel", bad: "Signal schwach", none: "Signal unbekannt", no_connection: "Keine Verbindung", channel: "Signal über Hauptmodul" },
+    foldAll: "Alle einklappen",
+    unfoldAll: "Alle ausklappen",
+    fold: "Einklappen",
+    unfold: "Ausklappen",
+    issues: (n) => (n === 1 ? "1 Hinweis" : `${n} Hinweise`),
     onlyRelays: "Nur Verteiler",
     weakShort: (n) => `${n} schwach`,
     search: "Gerät oder Raum suchen",
@@ -147,6 +153,11 @@ const TEXT = {
     noWeak: "No weak links",
     filters: { all: "All", good: "Good", medium: "Medium", bad: "Weak", none: "Unknown" },
     quality: { good: "Good signal", medium: "Medium signal", bad: "Weak signal", none: "Signal unknown", no_connection: "No connection", channel: "Signal from main module" },
+    foldAll: "Collapse all",
+    unfoldAll: "Expand all",
+    fold: "Collapse",
+    unfold: "Expand",
+    issues: (n) => (n === 1 ? "1 issue" : `${n} issues`),
     onlyRelays: "Relays only",
     weakShort: (n) => `${n} weak`,
     search: "Search device or room",
@@ -224,6 +235,11 @@ const TEXT = {
     noWeak: "Aucune liaison faible",
     filters: { all: "Tous", good: "Bon", medium: "Moyen", bad: "Faible", none: "Inconnu" },
     quality: { good: "Bon signal", medium: "Signal moyen", bad: "Signal faible", none: "Signal inconnu", no_connection: "Aucune connexion", channel: "Signal via le module principal" },
+    foldAll: "Tout replier",
+    unfoldAll: "Tout déplier",
+    fold: "Replier",
+    unfold: "Déplier",
+    issues: (n) => (n === 1 ? "1 alerte" : `${n} alertes`),
     onlyRelays: "Relais seulement",
     weakShort: (n) => (n === 1 ? "1 faible" : `${n} faibles`),
     search: "Chercher un appareil ou une pièce",
@@ -301,6 +317,11 @@ const TEXT = {
     noWeak: "Geen zwakke verbindingen",
     filters: { all: "Alle", good: "Goed", medium: "Matig", bad: "Zwak", none: "Onbekend" },
     quality: { good: "Signaal goed", medium: "Signaal matig", bad: "Signaal zwak", none: "Signaal onbekend", no_connection: "Geen verbinding", channel: "Signaal via hoofdmodule" },
+    foldAll: "Alles inklappen",
+    unfoldAll: "Alles uitklappen",
+    fold: "Inklappen",
+    unfold: "Uitklappen",
+    issues: (n) => (n === 1 ? "1 melding" : `${n} meldingen`),
     onlyRelays: "Alleen verdelers",
     weakShort: (n) => `${n} zwak`,
     search: "Apparaat of ruimte zoeken",
@@ -378,6 +399,11 @@ const TEXT = {
     noWeak: "Nessun collegamento debole",
     filters: { all: "Tutti", good: "Buono", medium: "Medio", bad: "Debole", none: "Sconosciuto" },
     quality: { good: "Segnale buono", medium: "Segnale medio", bad: "Segnale debole", none: "Segnale sconosciuto", no_connection: "Nessuna connessione", channel: "Segnale dal modulo principale" },
+    foldAll: "Comprimi tutto",
+    unfoldAll: "Espandi tutto",
+    fold: "Comprimi",
+    unfold: "Espandi",
+    issues: (n) => (n === 1 ? "1 avviso" : `${n} avvisi`),
     onlyRelays: "Solo ripetitori",
     weakShort: (n) => (n === 1 ? "1 debole" : `${n} deboli`),
     search: "Cerca dispositivo o stanza",
@@ -455,6 +481,11 @@ const TEXT = {
     noWeak: "Ninguna conexión débil",
     filters: { all: "Todos", good: "Buena", medium: "Media", bad: "Débil", none: "Desconocida" },
     quality: { good: "Señal buena", medium: "Señal media", bad: "Señal débil", none: "Señal desconocida", no_connection: "Sin conexión", channel: "Señal del módulo principal" },
+    foldAll: "Contraer todo",
+    unfoldAll: "Expandir todo",
+    fold: "Contraer",
+    unfold: "Expandir",
+    issues: (n) => (n === 1 ? "1 aviso" : `${n} avisos`),
     onlyRelays: "Solo repetidores",
     weakShort: (n) => (n === 1 ? "1 débil" : `${n} débiles`),
     search: "Buscar dispositivo o habitación",
@@ -532,6 +563,11 @@ const TEXT = {
     noWeak: "Brak słabych połączeń",
     filters: { all: "Wszystkie", good: "Dobry", medium: "Średni", bad: "Słaby", none: "Nieznany" },
     quality: { good: "Sygnał dobry", medium: "Sygnał średni", bad: "Sygnał słaby", none: "Sygnał nieznany", no_connection: "Brak połączenia", channel: "Sygnał z modułu głównego" },
+    foldAll: "Zwiń wszystko",
+    unfoldAll: "Rozwiń wszystko",
+    fold: "Zwiń",
+    unfold: "Rozwiń",
+    issues: (n) => `uwagi: ${n}`,
     onlyRelays: "Tylko pośredniczące",
     weakShort: (n) => `słabe: ${n}`,
     search: "Szukaj urządzenia lub pokoju",
@@ -609,6 +645,11 @@ const TEXT = {
     noWeak: "Nenhuma ligação fraca",
     filters: { all: "Todos", good: "Bom", medium: "Médio", bad: "Fraco", none: "Desconhecido" },
     quality: { good: "Sinal bom", medium: "Sinal médio", bad: "Sinal fraco", none: "Sinal desconhecido", no_connection: "Sem ligação", channel: "Sinal do módulo principal" },
+    foldAll: "Recolher tudo",
+    unfoldAll: "Expandir tudo",
+    fold: "Recolher",
+    unfold: "Expandir",
+    issues: (n) => (n === 1 ? "1 aviso" : `${n} avisos`),
     onlyRelays: "Só repetidores",
     weakShort: (n) => (n === 1 ? "1 fraca" : `${n} fracas`),
     search: "Procurar dispositivo ou divisão",
@@ -769,23 +810,23 @@ function buildModel(data) {
   return { nodes, root, unlinked };
 }
 
-/** Children to draw: all of them, or in the overview only those that relay for others. */
-function visibleChildren(model, id, onlyRelays) {
+/** Children to draw: none if the device is folded, in the overview only those that relay for others. */
+function visibleChildren(model, id, onlyRelays, folded) {
+  if (folded.has(id)) return [];
   const { children } = model.nodes.get(id);
   return onlyRelays ? children.filter((child) => model.nodes.get(child).relays) : children;
 }
 
 /** Compute positions. Names stay readable: the shape adapts to the width, the text never shrinks. */
-function layoutModel(model, width, forceList, onlyRelays) {
+function layoutModel(model, width, forceList, onlyRelays, folded) {
   const { nodes, root } = model;
   const unlinked = onlyRelays ? [] : model.unlinked;
-  const kids = (id) => visibleChildren(model, id, onlyRelays);
+  const kids = (id) => visibleChildren(model, id, onlyRelays, folded);
   const positions = new Map();
-  const linked = [...nodes.values()].filter((node) => node.depth !== null && (!onlyRelays || node === root || node.relays));
-  const maxDepth = Math.max(...linked.map((node) => node.depth));
   const leaves = (id) => { const children = kids(id); return children.length ? children.reduce((sum, child) => sum + leaves(child), 0) : 1; };
   const depthOf = (id) => { const children = kids(id); return 1 + (children.length ? Math.max(...children.map(depthOf)) : 0); };
-  const MIN = 226, MAX = 260, GAP = 48, ROW = NODE_HEIGHT + 12;
+  const maxDepth = depthOf(root.id) - 1;
+  const MIN = 226, MAX = 290, GAP = 48, ROW = NODE_HEIGHT + 12;
   const fits = (columns) => (width - (columns - 1) * GAP) / columns;
   let mode = "list";
   let left = [], right = kids(root.id);
@@ -1006,6 +1047,15 @@ h2 { margin:0; font-size:20px; font-weight:600; line-height:1.25; }
 .name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; hyphens:auto; font-size:14px; font-weight:600; line-height:1.2; }
 .sub { display:block; overflow:hidden; margin-top:2px; font-size:12px; line-height:1.25; color:var(--muted); white-space:nowrap; text-overflow:ellipsis; }
 .sub.warn { color:var(--ink); font-weight:600; }
+.node.foldable .body { padding-right:46px; }
+.fold { position:absolute; z-index:1; top:0; left:0; display:grid; place-items:center; width:44px; height:${NODE_HEIGHT}px; padding:0; border:0; border-radius:14px; background:none; color:var(--muted); transition:transform .55s var(--ease),opacity .25s,color .2s; }
+.fold:hover { color:var(--ink); }
+.fold svg { width:26px; height:26px; padding:2px; border-radius:50%; background:var(--tint); transition:transform .3s var(--ease); }
+.fold[aria-expanded=false] svg { transform:rotate(-90deg); }
+.fold.off { opacity:.25; }
+.node.folded .body { box-shadow:0 5px 0 -1px var(--surface),0 5px 0 0 var(--line); }
+.node.folded.picked .body { box-shadow:0 0 0 2px var(--accent); }
+.node.leaving { z-index:-1; opacity:0; pointer-events:none; }
 .node.off { opacity:.25; }
 .node.picked { z-index:2; } .node.picked .body { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
 .node.root.picked .body { box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent); }
@@ -1079,6 +1129,8 @@ class ZigbeeTopologyCard extends HTMLElement {
     this._watched = [];
     this._filter = "all";
     this._onlyRelays = false;
+    this._folded = new Set();
+    this._foldEls = new Map();
     this._query = "";
     this._request = 0;
     this._nodeEls = new Map();
@@ -1192,7 +1244,9 @@ class ZigbeeTopologyCard extends HTMLElement {
       const memory = await this._compare(model, measure);
       if (request !== this._request) return;
       const changed = JSON.stringify(memory) !== JSON.stringify(this._memory);
+      if (this._memory) memory.folded = this._memory.folded; // may have changed while loading
       this._memory = memory;
+      this._folded = new Set(memory.folded || []);
       if (changed) this._writeMemory();
       this._previous = this._model;
       this._model = model;
@@ -1287,14 +1341,15 @@ class ZigbeeTopologyCard extends HTMLElement {
       this._toggleRelays();
       this._renderFrame();
     } });
-    els.search = h("input", { type: "search", oninput: () => { this._query = els.search.value.trim().toLowerCase(); this._showAll(); this._applyFocus(); } });
-    els.tools = h("div", { class: "tools" }, els.views, els.chips, els.relays, h("label", { class: "search" }, icon("search"), els.search));
+    els.foldAll = h("button", { type: "button", class: "chip", onclick: () => this._toggleAllFolds() });
+    els.search = h("input", { type: "search", oninput: () => { this._query = els.search.value.trim().toLowerCase(); this._showAll(); this._refreshFolds(); this._applyFocus(); } });
+    els.tools = h("div", { class: "tools" }, els.views, els.chips, els.foldAll, els.relays, h("label", { class: "search" }, icon("search"), els.search));
     els.ask = h("div", { class: "ask", hidden: true });
     els.links = s("svg", { class: "links", "aria-hidden": "true" });
     els.unlinked = h("div", { class: "unlinked", hidden: true });
     els.map = h("div", { class: "map" }, els.rooms, els.links, els.unlinked);
     els.message = h("div", { class: "message", hidden: true });
-    els.stage = h("div", { class: "stage", onclick: (event) => { if (!event.target.closest(".node")) this._select(null); } }, els.map);
+    els.stage = h("div", { class: "stage", onclick: (event) => { if (!event.target.closest(".node,.fold")) this._select(null); } }, els.map);
     els.sheet = h("section", { class: "sheet", hidden: true });
     els.card = h("ha-card", { onkeydown: (event) => { if (event.key === "Escape" && this._selected) this._select(null, true); } },
       h("div", { class: "head" }, h("div", {}, els.title, els.status), els.refresh), els.tools, els.ask, els.changes, els.message, els.stage, els.sheet);
@@ -1311,6 +1366,7 @@ class ZigbeeTopologyCard extends HTMLElement {
     els.search.placeholder = t.search;
     els.search.setAttribute("aria-label", t.search);
     els.chips.setAttribute("aria-label", t.filterLabel);
+    els.foldAll.hidden = !this._foldable().length;
     els.relays.textContent = t.onlyRelays;
     els.relays.hidden = !model || model.nodes.size < 12 || ![...model.nodes.values()].some((node) => node.depth && node.relays);
     if (els.relays.hidden) this._onlyRelays = false;
@@ -1324,8 +1380,10 @@ class ZigbeeTopologyCard extends HTMLElement {
       els.views.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button === event.currentTarget)));
       els.relays.setAttribute("aria-pressed", "false");
       els.relays.classList.toggle("gone", view === "rooms");
+      els.foldAll.classList.toggle("gone", view === "rooms");
       this._renderMap();
     } }, t.views[view])));
+    els.foldAll.classList.toggle("gone", hasRooms && this._view === "rooms");
     els.relays.classList.toggle("gone", hasRooms && this._view === "rooms");
     els.stage.hidden = !model;
     els.message.hidden = Boolean(model) || !this._error;
@@ -1347,6 +1405,7 @@ class ZigbeeTopologyCard extends HTMLElement {
       onclick: (event) => {
         this._filter = this._filter === key ? "all" : key;
         this._showAll();
+        this._refreshFolds();
         els.chips.querySelectorAll(".chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip === event.currentTarget ? this._filter === key : this._filter === "all" && chip.dataset.key === "all")));
         this._applyFocus();
       },
@@ -1380,7 +1439,9 @@ class ZigbeeTopologyCard extends HTMLElement {
     this._registry();
     const t = this._t;
     const byRoom = this._view === "rooms" && [...model.nodes.values()].some((node) => node.room);
-    const layout = byRoom ? layoutRooms(model, this._width, t.noRoom, t.controller) : layoutModel(model, this._width, this._config.layout === "list", this._onlyRelays);
+    const folded = byRoom ? new Set() : this._activeFolds();
+    const focused = this.shadowRoot.activeElement;
+    const layout = byRoom ? layoutRooms(model, this._width, t.noRoom, t.controller) : layoutModel(model, this._width, this._config.layout === "list", this._onlyRelays, folded);
     this._layoutResult = layout;
     this._height = layout.height;
     map.style.height = `${layout.height}px`;
@@ -1397,7 +1458,7 @@ class ZigbeeTopologyCard extends HTMLElement {
     const seen = new Set();
 
     const ordered = layout.order ? [...layout.order] : [];
-    const walk = (id) => { ordered.push(model.nodes.get(id)); visibleChildren(model, id, this._onlyRelays).forEach(walk); };
+    const walk = (id) => { ordered.push(model.nodes.get(id)); visibleChildren(model, id, this._onlyRelays, folded).forEach(walk); };
     if (!layout.order) walk(model.root.id);
     if (!layout.order && !this._onlyRelays) ordered.push(...model.unlinked);
 
@@ -1416,18 +1477,22 @@ class ZigbeeTopologyCard extends HTMLElement {
       }
       map.append(el); // keeps tab order in step with the tree
       const relay = node.relays > 0;
-      el.className = `node ${isRoot ? "root" : relay ? "relay" : ""} ${el.classList.contains("enter") ? "enter" : ""}`;
+      const isFolded = folded.has(node.id);
+      const canFold = !byRoom && node.depth > 0 && visibleChildren(model, node.id, this._onlyRelays, new Set()).length > 0;
+      el.className = `node ${isRoot ? "root" : relay ? "relay" : ""} ${canFold ? "foldable" : ""} ${isFolded ? "folded" : ""} ${el.classList.contains("enter") ? "enter" : ""}`;
       if (!isRoot) el.dataset.q = node.quality;
       el.style.width = `${position.w}px`;
       el.style.transform = `translate(${position.x}px,${position.y}px)`;
       const role = isRoot ? t.controller : relay ? t.relays(node.relays) : null;
       const weak = this._onlyRelays && !isRoot ? node.children.filter((id) => model.nodes.get(id).quality === "bad").length : 0;
+      const hidden = isFolded ? this._issuesBelow(node.id) : 0;
       const flags = isRoot ? [] : FLAGS.filter((flag) => node[flag]);
       const route = node.channel ? t.channelOf(this._nameOf(node.parent)) : !node.depth ? t.noRouteShort : node.parent === model.root.id ? t.directShort : t.viaShort(this._nameOf(node.parent));
-      const sub = isRoot ? role : flags.length ? t[flags.includes("offline") ? "offline" : "battery"] : byRoom ? route : node.channel ? (node.room && node.room !== model.nodes.get(node.parent).room ? `${node.room} · ${t.channel}` : `${t.channel} · ${this._qualityText(node)}`) : weak ? `${t.count(node.relays)} · ${t.weakShort(weak)}` : [node.room, relay && node.room ? t.count(node.relays) : role].filter(Boolean).join(" · ") || this._qualityText(node);
+      const sub = isRoot ? role : flags.length ? t[flags.includes("offline") ? "offline" : "battery"] : byRoom ? route : node.channel ? (node.room && node.room !== model.nodes.get(node.parent).room ? `${node.room} · ${t.channel}` : `${t.channel} · ${this._qualityText(node)}`) : hidden ? [relay ? t.count(node.relays) : node.room, t.issues(hidden)].filter(Boolean).join(" · ") : weak ? `${t.count(node.relays)} · ${t.weakShort(weak)}` : (relay && node.room ? `${t.count(node.relays)} · ${node.room}` : role || node.room) || this._qualityText(node);
       el.title = node.name;
-      el.setAttribute("aria-label", [node.name, isRoot ? role : null, node.room, relay && !isRoot ? role : null, isRoot ? null : this._linkText(node), isRoot || node.channel ? null : this._qualityText(node), ...flags.map((flag) => t[flag])].filter(Boolean).join(", "));
-      el.replaceChildren(h("span", { class: "body" }, h("span", { class: "badge" }, icon(iconFor(node.name, node.device?.model, isRoot))), h("span", { class: "label" }, h("span", { class: "name" }, node.name), h("span", { class: `sub ${flags.length ? "warn" : ""}` }, sub)), ...flags.map((flag) => this._flag(flag)), isRoot || node.channel ? null : bars(node.quality)));
+      el.setAttribute("aria-label", [node.name, isRoot ? role : null, node.room, relay && !isRoot ? role : null, isRoot ? null : this._linkText(node), isRoot || node.channel ? null : this._qualityText(node), ...flags.map((flag) => t[flag]), hidden ? t.issues(hidden) : null].filter(Boolean).join(", "));
+      el.replaceChildren(h("span", { class: "body" }, h("span", { class: "badge" }, icon(iconFor(node.name, node.device?.model, isRoot))), h("span", { class: "label" }, h("span", { class: "name" }, node.name.replace(/\//g, "/\u200b")), h("span", { class: `sub ${flags.length ? "warn" : ""}` }, sub)), ...flags.map((flag) => this._flag(flag)), isRoot || node.channel ? null : bars(node.quality)));
+      this._renderFold(node, canFold ? position : null, isFolded);
       const old = this._previous?.nodes.get(node.id);
       if (old && (old.quality !== node.quality || old.parent !== node.parent)) el.classList.add("changed");
 
@@ -1435,7 +1500,7 @@ class ZigbeeTopologyCard extends HTMLElement {
       else { this._linkEls.get(node.id)?.group.remove(); this._linkEls.delete(node.id); }
     });
     this._previous = null;
-    this._nodeEls.forEach((el, id) => { if (!seen.has(id)) { el.remove(); this._nodeEls.delete(id); this._linkEls.get(id)?.group.remove(); this._linkEls.delete(id); } });
+    this._nodeEls.forEach((el, id) => { if (!seen.has(id)) { this._removeNode(id, el, layout); this._renderFold({ id }, null); this._linkEls.get(id)?.group.remove(); this._linkEls.delete(id); } });
 
     const { unlinked } = this._els;
     unlinked.hidden = layout.unlinkedTop === null;
@@ -1443,8 +1508,82 @@ class ZigbeeTopologyCard extends HTMLElement {
       unlinked.style.transform = `translateY(${layout.unlinkedTop}px)`;
       unlinked.replaceChildren(h("strong", {}, t.unlinkedTitle), h("p", {}, t.unlinkedHint));
     }
+    const open = this._foldable().some((id) => !this._folded.has(id));
+    this._els.foldAll.textContent = open ? t.foldAll : t.unfoldAll;
+    if (focused?.isConnected && this.shadowRoot.activeElement !== focused) focused.focus({ preventScroll: true });
     this._renderSheet();
     this._applyFocus();
+  }
+
+  // ── Folding: hide the devices behind a relay ──
+
+  /** Search and filters always look at every device, so folds rest while one is active. */
+  _activeFolds() { return this._filter !== "all" || this._query ? new Set() : this._folded; }
+  _foldable() { return [...(this._model?.nodes.values() || [])].filter((node) => node.depth > 0 && node.children.length).map((node) => node.id); }
+
+  _saveFolds() {
+    if (this._memory) { this._memory.folded = [...this._folded].filter((id) => this._model.nodes.has(id)); this._writeMemory(); }
+    this._renderMap();
+  }
+  _toggleFold(id) {
+    if (this._activeFolds() !== this._folded) this._clearFilter();
+    if (!this._folded.delete(id)) {
+      this._folded.add(id);
+      if (this._selected !== id && this._selected && this._pathOf(this._selected).some((node) => node.id === id)) this._selected = null;
+    }
+    this._saveFolds();
+  }
+  _toggleAllFolds() {
+    const ids = this._foldable();
+    const fold = ids.some((id) => !this._folded.has(id));
+    this._clearFilter();
+    this._folded = new Set(fold ? ids : []);
+    if (fold && this._selected && this._model.nodes.get(this._selected).depth > 1) this._selected = null;
+    this._saveFolds();
+  }
+  _clearFilter() {
+    if (this._filter === "all" && !this._query) return;
+    this._filter = "all";
+    this._query = "";
+    this._els.search.value = "";
+    this._renderFrame();
+  }
+  /** Redraw when a filter or search starts or ends while something is folded. */
+  _refreshFolds() { if (this._folded.size && this._view !== "rooms") this._renderMap(); }
+
+  /** Weak links, low batteries and unreachable devices hidden behind a folded relay. */
+  _issuesBelow(id) {
+    return this._model.nodes.get(id).children.reduce((sum, childId) => {
+      const child = this._model.nodes.get(childId);
+      return sum + Number(child.quality === "bad" || child.rawQuality === "no_connection" || child.battery || child.offline) + this._issuesBelow(childId);
+    }, 0);
+  }
+
+  _renderFold(node, position, folded) {
+    let button = this._foldEls.get(node.id);
+    if (!position) { button?.remove(); this._foldEls.delete(node.id); return; }
+    if (!button) {
+      button = h("button", { type: "button", class: "fold", onclick: () => this._toggleFold(node.id) }, icon("chevron"));
+      this._foldEls.set(node.id, button);
+    }
+    this._els.map.append(button);
+    button.style.transform = `translate(${position.x + position.w - 45}px,${position.y}px)`;
+    button.setAttribute("aria-expanded", String(!folded));
+    button.title = folded ? this._t.unfold : this._t.fold;
+    button.setAttribute("aria-label", `${button.title}: ${node.name}`);
+  }
+
+  /** Folded devices slide back into the relay they belong to. */
+  _removeNode(id, el, layout) {
+    this._nodeEls.delete(id);
+    let parent = this._model.nodes.get(id)?.parent;
+    while (parent && !layout.positions.has(parent)) parent = this._model.nodes.get(parent)?.parent;
+    const target = parent && layout.positions.get(parent);
+    if (!target) { el.remove(); return; }
+    el.classList.add("leaving");
+    el.inert = true;
+    el.style.transform = `translate(${target.x}px,${target.y}px)`;
+    window.setTimeout(() => el.remove(), 350);
   }
 
   _renderLink(node, paths, delay) {
@@ -1486,6 +1625,13 @@ class ZigbeeTopologyCard extends HTMLElement {
   _showAll() {
     if (this._onlyRelays) this._toggleRelays();
   }
+  /** Open every folded relay on the way to a device that is about to be shown. */
+  _unfoldTo(id) {
+    const closed = this._pathOf(id).slice(1).filter((node) => this._folded.has(node.id));
+    if (!closed.length) return;
+    closed.forEach((node) => this._folded.delete(node.id));
+    this._saveFolds();
+  }
   _toggleRelays() {
     this._onlyRelays = !this._onlyRelays;
     this._els.relays.setAttribute("aria-pressed", String(this._onlyRelays));
@@ -1496,6 +1642,7 @@ class ZigbeeTopologyCard extends HTMLElement {
   _select(id, keepFocus = false) {
     if (id === this._selected) return;
     if (id && this._onlyRelays && !this._model.nodes.get(id).relays) this._showAll();
+    if (id) this._unfoldTo(id);
     const last = this._selected;
     this._selected = id;
     this._renderSheet();
@@ -1534,6 +1681,7 @@ class ZigbeeTopologyCard extends HTMLElement {
       const active = path ? onPath.has(node.id) || below.has(node.id) : !filtering || hit;
       const el = this._nodeEls.get(node.id);
       el?.classList.toggle("off", !active);
+      this._foldEls.get(node.id)?.classList.toggle("off", !active);
       el?.classList.toggle("picked", node.id === this._selected);
       el?.setAttribute("aria-pressed", String(node.id === this._selected));
       const link = this._linkEls.get(node.id);

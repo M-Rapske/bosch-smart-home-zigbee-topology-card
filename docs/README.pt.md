@@ -25,6 +25,7 @@ Manualmente: copie `bosch-smart-home-zigbee-topology-card.js` para `/config/www/
 - Duas vistas: **Rotas** (quem comunica através de quem) e **Divisões** (o que está onde)
 - Árvore da central até ao dispositivo, em lista no telemóvel
 - Divisão e tipo de dispositivo vindos do Home Assistant
+- Recolha os dispositivos atrás de um repetidor, um a um ou todos de uma vez
 - Toque num dispositivo para ver toda a rota e o ponto mais fraco
 - Antes/depois: lista de alterações após uma medição
 - Assinala baterias fracas e dispositivos inacessíveis

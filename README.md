@@ -59,6 +59,7 @@ Copy `bosch-smart-home-zigbee-topology-card.js` to `/config/www/` and add `/loca
 - Tree from the controller through the relays to each device, shown as a list on phones and narrow cards
 - Room and device type come from Home Assistant automatically
 - Light/Shutter Control II: both channels are shown under their module
+- Collapse the devices behind a relay one by one or all at once. A collapsed relay still shows how many of its devices need attention
 - Tap a device to see its full route, the signal of each hop and the weakest point
 - Before/after: lists what changed after a measurement
 - Shows low batteries and unreachable devices

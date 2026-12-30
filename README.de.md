@@ -59,6 +59,7 @@ Falls HACS die Ressource nicht selbst einträgt, füge sie unter **Einstellungen
 - Baumansicht von der Zentrale über die Verteiler bis zum Gerät, auf schmalen Karten und Handys als Liste
 - Raum und Gerätetyp kommen automatisch aus Home Assistant
 - Licht-/Rollladensteuerung II: Beide Kanäle stehen unter ihrem Modul
+- Geräte hinter einem Verteiler einzeln oder alle auf einmal einklappen. Eingeklappt zeigt der Verteiler weiter, wie viele Geräte dahinter auffällig sind
 - Gerät antippen: kompletter Weg zur Zentrale mit Signal je Abschnitt und schwächster Stelle
 - Vorher/Nachher: zeigt nach einer Messung, welches Signal und welcher Weg sich geändert hat
 - Hinweise auf schwache Batterien und nicht erreichbare Geräte

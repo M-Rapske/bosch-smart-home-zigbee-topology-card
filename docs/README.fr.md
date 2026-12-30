@@ -25,6 +25,7 @@ Manuellement : copiez `bosch-smart-home-zigbee-topology-card.js` dans `/config/w
 - Deux vues : **Liaisons** (qui communique via qui) et **Pièces** (quoi est où)
 - Arborescence du contrôleur jusqu’à l’appareil, en liste sur téléphone
 - Pièce et type d’appareil repris de Home Assistant
+- Repliez les appareils derrière un relais, un par un ou tous à la fois
 - Touchez un appareil pour voir tout son chemin et le point le plus faible
 - Avant/après : liste des changements après une mesure
 - Piles faibles et appareils injoignables signalés

@@ -25,6 +25,7 @@ Ręcznie: skopiuj `bosch-smart-home-zigbee-topology-card.js` do `/config/www/` i
 - Dwa widoki: **Trasy** (kto łączy się przez kogo) i **Pokoje** (co gdzie jest)
 - Drzewo od centrali do urządzenia, na telefonie jako lista
 - Pokój i typ urządzenia pochodzą z Home Assistant
+- Zwijaj urządzenia za urządzeniem pośredniczącym pojedynczo lub wszystkie naraz
 - Dotknij urządzenia, aby zobaczyć całą trasę i najsłabszy odcinek
 - Przed/po: lista zmian po pomiarze
 - Informuje o słabych bateriach i niedostępnych urządzeniach

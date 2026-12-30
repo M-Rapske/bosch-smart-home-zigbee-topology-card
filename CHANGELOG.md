@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+
+- Neu: Geräte hinter einem Verteiler lassen sich mit dem Pfeil am Verteiler ein- und ausklappen
+- Neu: Knopf „Alle einklappen“ / „Alle ausklappen“
+- Eingeklappte Verteiler zeigen, wie viele Geräte dahinter auffällig sind (schwaches Signal, schwache Batterie, nicht erreichbar)
+- Der Zustand bleibt gespeichert. Suche und Filter zeigen weiterhin alle Geräte
+
+**English:** Devices behind a relay can now be collapsed one by one or all at once. Collapsed relays show how many of their devices need attention. The state is remembered, and search and filters still cover every device.
+
 ## 1.2.2
 
 - Behoben: Eine ungültige Angabe bei `language` (zum Beispiel `de_DE`) ließ die Karte bei „Netz wird geladen …“ stehen. `de_DE` wird jetzt als Deutsch erkannt, Unbekanntes fällt auf Englisch zurück
