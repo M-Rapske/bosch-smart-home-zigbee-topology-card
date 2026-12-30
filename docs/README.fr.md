@@ -63,6 +63,7 @@ Rien d’autre n’est nécessaire. Toutes les options :
 - **État mémorisé :** le dernier chemin connu est enregistré dans votre utilisateur Home Assistant.
 - **Pièces :** la vue apparaît dès que des pièces sont attribuées aux appareils.
 - **Conseils :** ce sont des suppositions, Bosch n’indique que bon, moyen ou faible.
+- **Canaux :** les sorties d’un module Light/Shutter Control II n’ont pas de radio propre. La carte les affiche sous leur module.
 - **« Inconnu » ne veut pas dire en panne :** les appareils à pile dorment souvent.
 - **Zigbee uniquement :** les anciens appareils 868 MHz n’apparaissent pas.
 - **Confidentialité :** à chaque chargement, l’intégration enregistre une copie dans `/local/bosch_shc/`. Ces fichiers sont accessibles sans connexion, noms des appareils compris.

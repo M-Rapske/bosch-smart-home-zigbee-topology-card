@@ -58,6 +58,7 @@ Falls HACS die Ressource nicht selbst einträgt, füge sie unter **Einstellungen
 - Umschaltbar zwischen **Funkwege** (wer funkt über wen) und **Räume** (was ist wo)
 - Baumansicht von der Zentrale über die Verteiler bis zum Gerät, auf schmalen Karten und Handys als Liste
 - Raum und Gerätetyp kommen automatisch aus Home Assistant
+- Licht-/Rollladensteuerung II: Beide Kanäle stehen unter ihrem Modul
 - Gerät antippen: kompletter Weg zur Zentrale mit Signal je Abschnitt und schwächster Stelle
 - Vorher/Nachher: zeigt nach einer Messung, welches Signal und welcher Weg sich geändert hat
 - Hinweise auf schwache Batterien und nicht erreichbare Geräte
@@ -122,6 +123,7 @@ actions:
 - **Gemerkter Stand:** Den letzten bekannten Weg jedes Geräts speichert die Karte in deinem Home-Assistant-Benutzer. So siehst du ihn auch, wenn ein Gerät einmal nicht antwortet.
 - **Räume:** Die Raumansicht erscheint, sobald Geräten in Home Assistant Räume zugewiesen sind.
 - **Tipps sind Vermutungen:** Bosch meldet nur gut, mittel oder schwach, keine genauen Funkwerte.
+- **Kanäle:** Die Ausgänge einer Licht-/Rollladensteuerung II funken nicht selbst. Die Karte zeigt sie unter ihrem Modul und zählt sie nicht als eigene Geräte.
 - **„Unbekannt“ ist nicht gleich defekt:** Schlafende Batteriegeräte antworten oft nicht auf die Abfrage.
 - **Nur Zigbee:** Ältere 868-MHz-Geräte melden keinen Funkweg und erscheinen deshalb nicht.
 - **Datenschutz:** Die Integration legt bei jedem Laden eine Kopie unter `/local/bosch_shc/` ab. Dateien unter `/local/` sind in Home Assistant ohne Anmeldung abrufbar, auch die Gerätenamen darin.

@@ -63,6 +63,7 @@ No hace falta nada más. Todas las opciones:
 - **Estado guardado:** la última ruta conocida se guarda en tu usuario de Home Assistant.
 - **Habitaciones:** la vista aparece cuando los dispositivos tienen un área asignada.
 - **Consejos:** son suposiciones, Bosch solo indica buena, media o débil.
+- **Canales:** las salidas de un módulo Light/Shutter Control II no tienen radio propia. La tarjeta las muestra debajo de su módulo.
 - **«Desconocida» no significa averiado:** los dispositivos con batería suelen dormir.
 - **Solo Zigbee:** los dispositivos antiguos de 868 MHz no aparecen.
 - **Privacidad:** en cada carga la integración guarda una copia en `/local/bosch_shc/`. Esos archivos son accesibles sin iniciar sesión, incluidos los nombres de los dispositivos.

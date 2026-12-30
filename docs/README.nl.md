@@ -63,6 +63,7 @@ Meer is niet nodig. Alle opties:
 - **Onthouden stand:** de laatst bekende route wordt opgeslagen bij je Home Assistant-gebruiker.
 - **Ruimtes:** de weergave verschijnt zodra apparaten een ruimte hebben.
 - **Tips:** dit zijn vermoedens, Bosch meldt alleen goed, matig of zwak.
+- **Kanalen:** de uitgangen van een Light/Shutter Control II hebben geen eigen radio. De kaart toont ze onder hun module.
 - **‘Onbekend’ is niet defect:** apparaten op batterijen slapen vaak.
 - **Alleen Zigbee:** oudere 868 MHz-apparaten verschijnen niet.
 - **Privacy:** bij elke keer laden bewaart de integratie een kopie onder `/local/bosch_shc/`. Die bestanden zijn zonder inloggen bereikbaar, inclusief apparaatnamen.

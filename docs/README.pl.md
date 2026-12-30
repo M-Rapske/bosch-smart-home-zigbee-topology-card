@@ -63,6 +63,7 @@ Nic więcej nie trzeba. Wszystkie opcje:
 - **Zapamiętany stan:** ostatnia znana trasa jest zapisywana w Twoim użytkowniku Home Assistant.
 - **Pokoje:** widok pojawia się, gdy urządzenia mają przypisane obszary.
 - **Wskazówki:** to przypuszczenia, Bosch podaje tylko sygnał dobry, średni lub słaby.
+- **Kanały:** wyjścia modułu Light/Shutter Control II nie mają własnego radia. Karta pokazuje je pod ich modułem.
 - **„Nieznany” nie znaczy uszkodzony:** urządzenia na baterie często śpią.
 - **Tylko Zigbee:** starsze urządzenia 868 MHz nie są pokazywane.
 - **Prywatność:** przy każdym ładowaniu integracja zapisuje kopię w `/local/bosch_shc/`. Te pliki są dostępne bez logowania, łącznie z nazwami urządzeń.

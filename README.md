@@ -58,6 +58,7 @@ Copy `bosch-smart-home-zigbee-topology-card.js` to `/config/www/` and add `/loca
 - Switch between **Routes** (who connects through whom) and **Rooms** (what is where)
 - Tree from the controller through the relays to each device, shown as a list on phones and narrow cards
 - Room and device type come from Home Assistant automatically
+- Light/Shutter Control II: both channels are shown under their module
 - Tap a device to see its full route, the signal of each hop and the weakest point
 - Before/after: lists what changed after a measurement
 - Shows low batteries and unreachable devices
@@ -122,6 +123,7 @@ actions:
 - **Remembered state:** The last known route of each device is stored in your Home Assistant user, so you still see it when a device does not answer.
 - **Rooms:** The rooms view appears once devices have areas in Home Assistant.
 - **Tips are hints:** Bosch only reports good, medium or bad, no exact radio values.
+- **Channels:** The outputs of a Light/Shutter Control II have no radio of their own. The card shows them under their module and does not count them as separate devices.
 - **“Unknown” does not mean broken:** Sleeping battery devices often do not answer.
 - **Zigbee only:** Older 868 MHz devices report no route and are not shown.
 - **Privacy:** On every load the integration stores a copy under `/local/bosch_shc/`. Home Assistant serves files under `/local/` without a login, including the device names in them.

@@ -19,11 +19,13 @@ const ICONS = Object.freeze({
   refresh: "M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z",
 });
 
-const VERSION = "1.2.0";
+const VERSION = "1.2.1";
 const CARD_TYPE = "bosch-smart-home-zigbee-topology-card";
 const DOMAIN = "bosch_shc";
 const QUALITIES = ["good", "medium", "bad", "none"];
 const FLAGS = ["battery", "offline"];
+/** Output channels of one module (Light/Shutter Control II) share its id plus "#2", "#3" … They have no radio of their own. */
+const CHANNEL_ID = /^(.+)#\d+$/;
 const LOW_BATTERY = new Set(["low_battery", "critical_low", "critically_low_battery"]);
 /** Mains-powered models that can pass on messages for others. */
 const RELAY_MODEL = /^(PLUG|MICROMODULE|LEDVANCE|HUE)/;
@@ -39,6 +41,10 @@ const TEXT = {
     viaShort: (name) => `über ${name}`,
     directShort: "direkt zur Zentrale",
     noRouteShort: "kein Weg gemeldet",
+    channel: "Kanal",
+    channels: "Kanäle",
+    channelOf: (name) => `Kanal von ${name}`,
+    channelText: (name) => `Kanal von „${name}“. Er funkt nicht selbst, das Signal kommt vom Hauptmodul.`,
     battery: "Batterie schwach",
     offline: "Nicht erreichbar",
     changesTitle: (n) => (n === 1 ? "1 Änderung seit der letzten Messung" : `${n} Änderungen seit der letzten Messung`),
@@ -63,7 +69,7 @@ const TEXT = {
     unknownCount: (n) => (n === 1 ? "1 Gerät ohne Angabe" : `${n} Geräte ohne Angabe`),
     noWeak: "Keine schwache Verbindung",
     filters: { all: "Alle", good: "Gut", medium: "Mittel", bad: "Schwach", none: "Unbekannt" },
-    quality: { good: "Signal gut", medium: "Signal mittel", bad: "Signal schwach", none: "Signal unbekannt", no_connection: "Keine Verbindung" },
+    quality: { good: "Signal gut", medium: "Signal mittel", bad: "Signal schwach", none: "Signal unbekannt", no_connection: "Keine Verbindung", channel: "Signal über Hauptmodul" },
     onlyRelays: "Nur Verteiler",
     weakShort: (n) => `${n} schwach`,
     search: "Gerät oder Raum suchen",
@@ -112,6 +118,10 @@ const TEXT = {
     viaShort: (name) => `via ${name}`,
     directShort: "direct to controller",
     noRouteShort: "no route reported",
+    channel: "Channel",
+    channels: "Channels",
+    channelOf: (name) => `Channel of ${name}`,
+    channelText: (name) => `Channel of “${name}”. It has no radio of its own, the signal comes from the main module.`,
     battery: "Battery low",
     offline: "Unreachable",
     changesTitle: (n) => (n === 1 ? "1 change since the last measurement" : `${n} changes since the last measurement`),
@@ -136,7 +146,7 @@ const TEXT = {
     unknownCount: (n) => (n === 1 ? "1 device without data" : `${n} devices without data`),
     noWeak: "No weak links",
     filters: { all: "All", good: "Good", medium: "Medium", bad: "Weak", none: "Unknown" },
-    quality: { good: "Good signal", medium: "Medium signal", bad: "Weak signal", none: "Signal unknown", no_connection: "No connection" },
+    quality: { good: "Good signal", medium: "Medium signal", bad: "Weak signal", none: "Signal unknown", no_connection: "No connection", channel: "Signal from main module" },
     onlyRelays: "Relays only",
     weakShort: (n) => `${n} weak`,
     search: "Search device or room",
@@ -185,6 +195,10 @@ const TEXT = {
     viaShort: (name) => `via ${name}`,
     directShort: "direct au contrôleur",
     noRouteShort: "aucun chemin signalé",
+    channel: "Canal",
+    channels: "Canaux",
+    channelOf: (name) => `Canal de ${name}`,
+    channelText: (name) => `Canal de « ${name} ». Il n’a pas de radio propre, le signal vient du module principal.`,
     battery: "Pile faible",
     offline: "Injoignable",
     changesTitle: (n) => (n === 1 ? "1 changement depuis la dernière mesure" : `${n} changements depuis la dernière mesure`),
@@ -209,7 +223,7 @@ const TEXT = {
     unknownCount: (n) => (n === 1 ? "1 appareil sans donnée" : `${n} appareils sans donnée`),
     noWeak: "Aucune liaison faible",
     filters: { all: "Tous", good: "Bon", medium: "Moyen", bad: "Faible", none: "Inconnu" },
-    quality: { good: "Bon signal", medium: "Signal moyen", bad: "Signal faible", none: "Signal inconnu", no_connection: "Aucune connexion" },
+    quality: { good: "Bon signal", medium: "Signal moyen", bad: "Signal faible", none: "Signal inconnu", no_connection: "Aucune connexion", channel: "Signal via le module principal" },
     onlyRelays: "Relais seulement",
     weakShort: (n) => (n === 1 ? "1 faible" : `${n} faibles`),
     search: "Chercher un appareil ou une pièce",
@@ -258,6 +272,10 @@ const TEXT = {
     viaShort: (name) => `via ${name}`,
     directShort: "direct naar de centrale",
     noRouteShort: "geen route gemeld",
+    channel: "Kanaal",
+    channels: "Kanalen",
+    channelOf: (name) => `Kanaal van ${name}`,
+    channelText: (name) => `Kanaal van ‘${name}’. Het heeft geen eigen radio, het signaal komt van de hoofdmodule.`,
     battery: "Batterij bijna leeg",
     offline: "Niet bereikbaar",
     changesTitle: (n) => (n === 1 ? "1 wijziging sinds de laatste meting" : `${n} wijzigingen sinds de laatste meting`),
@@ -282,7 +300,7 @@ const TEXT = {
     unknownCount: (n) => (n === 1 ? "1 apparaat zonder gegevens" : `${n} apparaten zonder gegevens`),
     noWeak: "Geen zwakke verbindingen",
     filters: { all: "Alle", good: "Goed", medium: "Matig", bad: "Zwak", none: "Onbekend" },
-    quality: { good: "Signaal goed", medium: "Signaal matig", bad: "Signaal zwak", none: "Signaal onbekend", no_connection: "Geen verbinding" },
+    quality: { good: "Signaal goed", medium: "Signaal matig", bad: "Signaal zwak", none: "Signaal onbekend", no_connection: "Geen verbinding", channel: "Signaal via hoofdmodule" },
     onlyRelays: "Alleen verdelers",
     weakShort: (n) => `${n} zwak`,
     search: "Apparaat of ruimte zoeken",
@@ -331,6 +349,10 @@ const TEXT = {
     viaShort: (name) => `tramite ${name}`,
     directShort: "diretto alla centrale",
     noRouteShort: "nessun percorso",
+    channel: "Canale",
+    channels: "Canali",
+    channelOf: (name) => `Canale di ${name}`,
+    channelText: (name) => `Canale di “${name}”. Non ha una radio propria, il segnale arriva dal modulo principale.`,
     battery: "Batteria scarica",
     offline: "Non raggiungibile",
     changesTitle: (n) => (n === 1 ? "1 modifica dall’ultima misura" : `${n} modifiche dall’ultima misura`),
@@ -355,7 +377,7 @@ const TEXT = {
     unknownCount: (n) => (n === 1 ? "1 dispositivo senza dati" : `${n} dispositivi senza dati`),
     noWeak: "Nessun collegamento debole",
     filters: { all: "Tutti", good: "Buono", medium: "Medio", bad: "Debole", none: "Sconosciuto" },
-    quality: { good: "Segnale buono", medium: "Segnale medio", bad: "Segnale debole", none: "Segnale sconosciuto", no_connection: "Nessuna connessione" },
+    quality: { good: "Segnale buono", medium: "Segnale medio", bad: "Segnale debole", none: "Segnale sconosciuto", no_connection: "Nessuna connessione", channel: "Segnale dal modulo principale" },
     onlyRelays: "Solo ripetitori",
     weakShort: (n) => (n === 1 ? "1 debole" : `${n} deboli`),
     search: "Cerca dispositivo o stanza",
@@ -404,6 +426,10 @@ const TEXT = {
     viaShort: (name) => `a través de ${name}`,
     directShort: "directo a la central",
     noRouteShort: "sin ruta comunicada",
+    channel: "Canal",
+    channels: "Canales",
+    channelOf: (name) => `Canal de ${name}`,
+    channelText: (name) => `Canal de «${name}». No tiene radio propia, la señal viene del módulo principal.`,
     battery: "Batería baja",
     offline: "Sin conexión",
     changesTitle: (n) => (n === 1 ? "1 cambio desde la última medición" : `${n} cambios desde la última medición`),
@@ -428,7 +454,7 @@ const TEXT = {
     unknownCount: (n) => (n === 1 ? "1 dispositivo sin datos" : `${n} dispositivos sin datos`),
     noWeak: "Ninguna conexión débil",
     filters: { all: "Todos", good: "Buena", medium: "Media", bad: "Débil", none: "Desconocida" },
-    quality: { good: "Señal buena", medium: "Señal media", bad: "Señal débil", none: "Señal desconocida", no_connection: "Sin conexión" },
+    quality: { good: "Señal buena", medium: "Señal media", bad: "Señal débil", none: "Señal desconocida", no_connection: "Sin conexión", channel: "Señal del módulo principal" },
     onlyRelays: "Solo repetidores",
     weakShort: (n) => (n === 1 ? "1 débil" : `${n} débiles`),
     search: "Buscar dispositivo o habitación",
@@ -477,6 +503,10 @@ const TEXT = {
     viaShort: (name) => `przez ${name}`,
     directShort: "bezpośrednio do centrali",
     noRouteShort: "brak zgłoszonej trasy",
+    channel: "Kanał",
+    channels: "Kanały",
+    channelOf: (name) => `Kanał: ${name}`,
+    channelText: (name) => `Kanał urządzenia „${name}”. Nie ma własnego radia, sygnał pochodzi z modułu głównego.`,
     battery: "Słaba bateria",
     offline: "Niedostępne",
     changesTitle: (n) => `Zmiany od ostatniego pomiaru: ${n}`,
@@ -501,7 +531,7 @@ const TEXT = {
     unknownCount: (n) => `Urządzenia bez danych: ${n}`,
     noWeak: "Brak słabych połączeń",
     filters: { all: "Wszystkie", good: "Dobry", medium: "Średni", bad: "Słaby", none: "Nieznany" },
-    quality: { good: "Sygnał dobry", medium: "Sygnał średni", bad: "Sygnał słaby", none: "Sygnał nieznany", no_connection: "Brak połączenia" },
+    quality: { good: "Sygnał dobry", medium: "Sygnał średni", bad: "Sygnał słaby", none: "Sygnał nieznany", no_connection: "Brak połączenia", channel: "Sygnał z modułu głównego" },
     onlyRelays: "Tylko pośredniczące",
     weakShort: (n) => `słabe: ${n}`,
     search: "Szukaj urządzenia lub pokoju",
@@ -550,6 +580,10 @@ const TEXT = {
     viaShort: (name) => `através de ${name}`,
     directShort: "direto à central",
     noRouteShort: "sem rota comunicada",
+    channel: "Canal",
+    channels: "Canais",
+    channelOf: (name) => `Canal de ${name}`,
+    channelText: (name) => `Canal de “${name}”. Não tem rádio próprio, o sinal vem do módulo principal.`,
     battery: "Bateria fraca",
     offline: "Inacessível",
     changesTitle: (n) => (n === 1 ? "1 alteração desde a última medição" : `${n} alterações desde a última medição`),
@@ -574,7 +608,7 @@ const TEXT = {
     unknownCount: (n) => (n === 1 ? "1 dispositivo sem dados" : `${n} dispositivos sem dados`),
     noWeak: "Nenhuma ligação fraca",
     filters: { all: "Todos", good: "Bom", medium: "Médio", bad: "Fraco", none: "Desconhecido" },
-    quality: { good: "Sinal bom", medium: "Sinal médio", bad: "Sinal fraco", none: "Sinal desconhecido", no_connection: "Sem ligação" },
+    quality: { good: "Sinal bom", medium: "Sinal médio", bad: "Sinal fraco", none: "Sinal desconhecido", no_connection: "Sem ligação", channel: "Sinal do módulo principal" },
     onlyRelays: "Só repetidores",
     weakShort: (n) => (n === 1 ? "1 fraca" : `${n} fracas`),
     search: "Procurar dispositivo ou divisão",
@@ -671,17 +705,27 @@ function iconFor(name, model, isRoot) {
   return byModel || NAME_ICONS.find(([pattern]) => pattern.test(lower))?.[1] || "device";
 }
 
+/** Put channels right after their module when both are in the list. */
+function withChannels(list) {
+  const ids = new Set(list.map((node) => node.id));
+  const attached = list.filter((node) => node.channel && ids.has(node.parent));
+  return list.filter((node) => !attached.includes(node)).flatMap((node) => [node, ...attached.filter((channel) => channel.parent === node.id)]);
+}
+
 /** Turn {nodes, edges} into a tree. Throws an Error whose message is a TEXT key. */
 function buildModel(data) {
   if (!Array.isArray(data?.nodes) || !Array.isArray(data?.edges)) throw new Error("badFormat");
   const nodes = new Map();
   data.nodes.forEach((raw) => {
     if (typeof raw?.id !== "string" || !raw.id) return;
-    nodes.set(raw.id, { id: raw.id, name: String(raw.name || raw.id), children: [], parent: null, depth: null, quality: "none", rawQuality: null });
+    nodes.set(raw.id, { id: raw.id, name: String(raw.name || raw.id), children: [], parent: null, depth: null, quality: "none", rawQuality: null, channel: false, relays: 0 });
   });
   if (!nodes.size) throw new Error("empty");
+  const moduleOf = (id) => { const base = CHANNEL_ID.exec(id ?? "")?.[1]; return nodes.has(base) ? base : null; };
   const edges = new Map(); // one outgoing link per device, like the integration exports it
-  data.edges.forEach((edge) => {
+  data.edges.forEach((raw) => {
+    const edge = { ...raw, to: moduleOf(raw?.to) || raw?.to };
+    if (moduleOf(edge.from)) return; // a channel belongs to its module, see below
     if (!nodes.has(edge?.from) || !nodes.has(edge?.to) || edge.from === edge.to || edges.has(edge.from)) return;
     edges.set(edge.from, edge);
   });
@@ -696,6 +740,13 @@ function buildModel(data) {
     node.quality = QUALITIES.includes(value) ? value : "none";
     nodes.get(edge.to).children.push(id);
   });
+  nodes.forEach((node) => { node.relays = node.children.length; });
+  nodes.forEach((node) => {
+    const base = moduleOf(node.id);
+    if (!base || node === root) return;
+    Object.assign(node, { channel: true, parent: base, quality: "channel" });
+    nodes.get(base).children.push(node.id);
+  });
   // Breadth-first from the controller; anything not reached (no route, or a loop) is "unlinked".
   root.depth = 0;
   const queue = [root];
@@ -705,16 +756,16 @@ function buildModel(data) {
   const size = (node) => 1 + node.children.reduce((sum, id) => sum + size(nodes.get(id)), 0);
   queue.forEach((node) => node.children.sort((a, b) => {
     const [first, second] = [nodes.get(a), nodes.get(b)];
-    return Number(second.children.length > 0) - Number(first.children.length > 0) || size(second) - size(first) || first.name.localeCompare(second.name);
+    return Number(second.channel) - Number(first.channel) || Number(second.children.length > 0) - Number(first.children.length > 0) || size(second) - size(first) || first.name.localeCompare(second.name);
   }));
-  const unlinked = [...nodes.values()].filter((node) => node.depth === null).sort((a, b) => a.name.localeCompare(b.name));
+  const unlinked = withChannels([...nodes.values()].filter((node) => node.depth === null).sort((a, b) => a.name.localeCompare(b.name)));
   return { nodes, root, unlinked };
 }
 
 /** Children to draw: all of them, or in the overview only those that relay for others. */
 function visibleChildren(model, id, onlyRelays) {
   const { children } = model.nodes.get(id);
-  return onlyRelays ? children.filter((child) => model.nodes.get(child).children.length) : children;
+  return onlyRelays ? children.filter((child) => model.nodes.get(child).relays) : children;
 }
 
 /** Compute positions. Names stay readable: the shape adapts to the width, the text never shrinks. */
@@ -723,7 +774,7 @@ function layoutModel(model, width, forceList, onlyRelays) {
   const unlinked = onlyRelays ? [] : model.unlinked;
   const kids = (id) => visibleChildren(model, id, onlyRelays);
   const positions = new Map();
-  const linked = [...nodes.values()].filter((node) => node.depth !== null && (!onlyRelays || node === root || node.children.length));
+  const linked = [...nodes.values()].filter((node) => node.depth !== null && (!onlyRelays || node === root || node.relays));
   const maxDepth = Math.max(...linked.map((node) => node.depth));
   const leaves = (id) => { const children = kids(id); return children.length ? children.reduce((sum, child) => sum + leaves(child), 0) : 1; };
   const depthOf = (id) => { const children = kids(id); return 1 + (children.length ? Math.max(...children.map(depthOf)) : 0); };
@@ -817,7 +868,7 @@ function layoutRooms(model, width, noRoom, controller) {
   const blocks = [];
   const order = [];
   [...rooms.keys()].sort((a, b) => Number(b === HUB) - Number(a === HUB) || Number(!a) - Number(!b) || a.localeCompare(b)).forEach((key) => {
-    const members = rooms.get(key).sort((a, b) => Number(b === root) - Number(a === root) || Number(b.children.length > 0) - Number(a.children.length > 0) || a.name.localeCompare(b.name));
+    const members = withChannels(rooms.get(key).sort((a, b) => Number(b === root) - Number(a === root) || Number(b.relays > 0) - Number(a.relays > 0) || a.name.localeCompare(b.name)));
     const column = columns.indexOf(Math.min(...columns));
     const x = column * (w + GAP);
     const y = columns[column];
@@ -871,7 +922,7 @@ button,input { font:inherit; color:inherit; }
 button { cursor:pointer; }
 button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 svg { fill:currentColor; }
-[data-q=good] { --q:var(--good); } [data-q=medium] { --q:var(--medium); } [data-q=bad] { --q:var(--bad); } [data-q=none] { --q:var(--none); }
+[data-q=good] { --q:var(--good); } [data-q=medium] { --q:var(--medium); } [data-q=bad] { --q:var(--bad); } [data-q=none],[data-q=channel] { --q:var(--none); }
 
 .head { display:flex; align-items:flex-start; gap:12px; padding:20px 20px 0; }
 .head div { flex:1; min-width:0; }
@@ -928,6 +979,7 @@ h2 { margin:0; font-size:20px; font-weight:600; line-height:1.25; }
 .link[data-q=none] .flow,.still .flow,.only .flow { display:none; }
 .rooms .link:not(.on) { display:none; }
 .link.on .wire { stroke:var(--q); stroke-width:3.5; opacity:.85; } .only .link.on:not([data-q=none]) .flow { display:block; }
+.map .link[data-q=channel] .flow,.map .link.on[data-q=channel] .flow { display:none; }
 .link.off { opacity:.12; } .link.off .flow { display:none; }
 .link.enter .wire { stroke-dasharray:1; animation:draw .5s var(--ease) both; animation-delay:var(--delay); }
 .link.enter .flow,.link.enter .stub { opacity:0; }
@@ -1172,7 +1224,7 @@ class ZigbeeTopologyCard extends HTMLElement {
     const links = { ...memory.links };
     const changes = [];
     model.nodes.forEach((node) => {
-      if (!node.depth) return; // no answer this time: keep what was last known
+      if (!node.depth || node.channel) return; // no answer this time: keep what was last known
       const old = links[node.id];
       if (old && (old[0] !== node.parent || old[1] !== node.quality)) changes.push({ id: node.id, from: old, to: [node.parent, node.quality] });
       links[node.id] = [node.parent, node.quality];
@@ -1245,6 +1297,7 @@ class ZigbeeTopologyCard extends HTMLElement {
 
   _renderFrame() {
     const { _els: els, _t: t, _model: model } = this;
+    els.card.setAttribute("lang", this._language); // enables correct hyphenation of long names
     els.title.textContent = this._config.title || t.title;
     els.refresh.setAttribute("aria-label", t.refresh);
     els.refresh.title = t.refresh;
@@ -1252,7 +1305,7 @@ class ZigbeeTopologyCard extends HTMLElement {
     els.search.setAttribute("aria-label", t.search);
     els.chips.setAttribute("aria-label", t.filterLabel);
     els.relays.textContent = t.onlyRelays;
-    els.relays.hidden = !model || model.nodes.size < 12 || ![...model.nodes.values()].some((node) => node.depth && node.children.length);
+    els.relays.hidden = !model || model.nodes.size < 12 || ![...model.nodes.values()].some((node) => node.depth && node.relays);
     if (els.relays.hidden) this._onlyRelays = false;
     els.tools.hidden = !model;
     const hasRooms = Boolean(model) && [...model.nodes.values()].some((node) => node.room);
@@ -1272,8 +1325,8 @@ class ZigbeeTopologyCard extends HTMLElement {
     if (!els.message.hidden) els.message.replaceChildren(h("strong", {}, t.errorTitle), h("p", {}, this._error), h("button", { type: "button", class: "btn", onclick: () => this._load() }, t.retry));
 
     if (!model) { this._setStatus(this._error ? "" : t.loading); return; }
-    const counts = { all: model.nodes.size - 1, good: 0, medium: 0, bad: 0, none: 0, battery: 0, offline: 0 };
-    model.nodes.forEach((node) => { if (node !== model.root) { counts[node.quality] += 1; FLAGS.forEach((flag) => { counts[flag] += Number(node[flag]); }); } });
+    const counts = { all: 0, good: 0, medium: 0, bad: 0, none: 0, battery: 0, offline: 0 };
+    model.nodes.forEach((node) => { if (node !== model.root) { if (!node.channel) { counts.all += 1; counts[node.quality] += 1; } FLAGS.forEach((flag) => { counts[flag] += Number(node[flag]); }); } });
     const parts = [counts.bad ? t.weak(counts.bad) : counts.none || counts.medium ? t.noWeak : t.allGood];
     if (counts.none) parts.push(t.unknownCount(counts.none));
     const locale = this._language;
@@ -1355,19 +1408,19 @@ class ZigbeeTopologyCard extends HTMLElement {
         this._nodeEls.set(node.id, el);
       }
       map.append(el); // keeps tab order in step with the tree
-      const relay = node.children.length > 0;
+      const relay = node.relays > 0;
       el.className = `node ${isRoot ? "root" : relay ? "relay" : ""} ${el.classList.contains("enter") ? "enter" : ""}`;
       if (!isRoot) el.dataset.q = node.quality;
       el.style.width = `${position.w}px`;
       el.style.transform = `translate(${position.x}px,${position.y}px)`;
-      const role = isRoot ? t.controller : relay ? t.relays(node.children.length) : null;
+      const role = isRoot ? t.controller : relay ? t.relays(node.relays) : null;
       const weak = this._onlyRelays && !isRoot ? node.children.filter((id) => model.nodes.get(id).quality === "bad").length : 0;
       const flags = isRoot ? [] : FLAGS.filter((flag) => node[flag]);
-      const route = !node.depth ? t.noRouteShort : node.parent === model.root.id ? t.directShort : t.viaShort(this._nameOf(node.parent));
-      const sub = isRoot ? role : flags.length ? t[flags.includes("offline") ? "offline" : "battery"] : byRoom ? route : weak ? `${t.count(node.children.length)} · ${t.weakShort(weak)}` : [node.room, relay && node.room ? t.count(node.children.length) : role].filter(Boolean).join(" · ") || this._qualityText(node);
+      const route = node.channel ? t.channelOf(this._nameOf(node.parent)) : !node.depth ? t.noRouteShort : node.parent === model.root.id ? t.directShort : t.viaShort(this._nameOf(node.parent));
+      const sub = isRoot ? role : flags.length ? t[flags.includes("offline") ? "offline" : "battery"] : byRoom ? route : node.channel ? (node.room && node.room !== model.nodes.get(node.parent).room ? `${node.room} · ${t.channel}` : `${t.channel} · ${this._qualityText(node)}`) : weak ? `${t.count(node.relays)} · ${t.weakShort(weak)}` : [node.room, relay && node.room ? t.count(node.relays) : role].filter(Boolean).join(" · ") || this._qualityText(node);
       el.title = node.name;
-      el.setAttribute("aria-label", [node.name, isRoot ? role : null, node.room, relay && !isRoot ? role : null, isRoot ? null : this._linkText(node), isRoot ? null : this._qualityText(node), ...flags.map((flag) => t[flag])].filter(Boolean).join(", "));
-      el.replaceChildren(h("span", { class: "body" }, h("span", { class: "badge" }, icon(iconFor(node.name, node.device?.model, isRoot))), h("span", { class: "label" }, h("span", { class: "name" }, node.name), h("span", { class: `sub ${flags.length ? "warn" : ""}` }, sub)), ...flags.map((flag) => this._flag(flag)), isRoot ? null : bars(node.quality)));
+      el.setAttribute("aria-label", [node.name, isRoot ? role : null, node.room, relay && !isRoot ? role : null, isRoot ? null : this._linkText(node), isRoot || node.channel ? null : this._qualityText(node), ...flags.map((flag) => t[flag])].filter(Boolean).join(", "));
+      el.replaceChildren(h("span", { class: "body" }, h("span", { class: "badge" }, icon(iconFor(node.name, node.device?.model, isRoot))), h("span", { class: "label" }, h("span", { class: "name" }, node.name), h("span", { class: `sub ${flags.length ? "warn" : ""}` }, sub)), ...flags.map((flag) => this._flag(flag)), isRoot || node.channel ? null : bars(node.quality)));
       const old = this._previous?.nodes.get(node.id);
       if (old && (old.quality !== node.quality || old.parent !== node.parent)) el.classList.add("changed");
 
@@ -1411,6 +1464,7 @@ class ZigbeeTopologyCard extends HTMLElement {
 
   _qualityText(node) { return node.rawQuality === "no_connection" ? this._t.quality.no_connection : this._t.quality[node.quality]; }
   _linkText(node) {
+    if (node.channel) return this._t.channelText(this._nameOf(node.parent));
     if (!node.depth) return this._t.noRoute;
     const parent = this._model.nodes.get(node.parent);
     return parent === this._model.root ? this._t.viaRoot(parent.name) : this._t.via(parent.name);
@@ -1428,13 +1482,13 @@ class ZigbeeTopologyCard extends HTMLElement {
   _toggleRelays() {
     this._onlyRelays = !this._onlyRelays;
     this._els.relays.setAttribute("aria-pressed", String(this._onlyRelays));
-    if (this._onlyRelays && this._selected && !this._model.nodes.get(this._selected).children.length) this._selected = null;
+    if (this._onlyRelays && this._selected && !this._model.nodes.get(this._selected).relays) this._selected = null;
     this._renderMap();
   }
 
   _select(id, keepFocus = false) {
     if (id === this._selected) return;
-    if (id && this._onlyRelays && !this._model.nodes.get(id).children.length) this._showAll();
+    if (id && this._onlyRelays && !this._model.nodes.get(id).relays) this._showAll();
     const last = this._selected;
     this._selected = id;
     this._renderSheet();
@@ -1499,27 +1553,29 @@ class ZigbeeTopologyCard extends HTMLElement {
     const isRoot = node === model.root;
     const pill = (target, here) => h("button", { type: "button", class: `pill ${here ? "here" : ""}`, "data-q": target === model.root ? null : target.quality, onclick: () => this._select(target.id) }, target.name);
     const parts = [h("header", {},
-      h("div", {}, h("h3", {}, node.name), h("p", {}, [isRoot ? t.controller : null, node.room, isRoot ? t.rootText(node.children.length) : this._linkText(node)].filter(Boolean).join(" · "))),
+      h("div", {}, h("h3", {}, node.name), h("p", {}, [isRoot ? t.controller : null, node.room, isRoot ? t.rootText(node.relays) : this._linkText(node)].filter(Boolean).join(" · "))),
       h("button", { type: "button", class: "round", "aria-label": t.close, title: t.close, onclick: () => this._select(null, true) }, icon("close")))];
 
     if (!isRoot) FLAGS.filter((flag) => node[flag]).forEach((flag) => parts.push(h("p", { class: "state" }, this._flag(flag), t[flag])));
     const change = node.depth ? this._memory?.changes.find((item) => item.id === node.id) : null;
-    const known = !isRoot && !node.depth ? this._memory?.links[node.id] : null;
+    const known = !isRoot && !node.depth && !node.channel ? this._memory?.links[node.id] : null;
     if (change) parts.push(h("p", {}, t.before(t.quality[change.from[1]], this._nameOf(change.from[0]))));
     if (known) parts.push(h("p", {}, t.lastKnown(t.quality[known[1]], this._nameOf(known[0]))));
     if (node.depth) {
       const path = this._pathOf(node.id);
       const hops = path.slice(0, -1);
-      parts.push(h("h4", {}, t.path), h("ol", { class: "route" }, ...path.map((step, index) => h("li", {}, pill(step, !index), index < path.length - 1 ? h("span", { class: "hop", "data-q": step.quality }, bars(step.quality), this._qualityText(step)) : null))));
+      parts.push(h("h4", {}, t.path), h("ol", { class: "route" }, ...path.map((step, index) => h("li", {}, pill(step, !index), index < path.length - 1 ? h("span", { class: "hop", "data-q": step.quality }, step.channel ? t.channel : bars(step.quality), step.channel ? null : this._qualityText(step)) : null))));
       const rank = { bad: 0, medium: 1 };
       const weakest = hops.filter((step) => step.quality in rank).sort((a, b) => rank[a.quality] - rank[b.quality])[0];
       if (weakest && hops.length > 1) parts.push(h("p", { class: "weakest" }, t.weakest(weakest.name, model.nodes.get(weakest.parent).name)));
     }
     const tips = isRoot ? [] : this._tips(node);
     if (tips.length) parts.push(h("h4", {}, t.tipTitle), h("ul", { class: "tips" }, ...tips.map((tip) => h("li", {}, tip))));
-    if (node.children.length) {
-      parts.push(h("h4", {}, `${isRoot ? t.direct : t.carries} (${node.children.length})`), h("div", { class: "row" }, ...node.children.map((id) => {
-        const child = model.nodes.get(id);
+    const children = node.children.map((id) => model.nodes.get(id));
+    const channels = children.filter((child) => child.channel);
+    if (channels.length) parts.push(h("h4", {}, t.channels), h("div", { class: "row" }, ...channels.map((child) => pill(child))));
+    if (node.relays) {
+      parts.push(h("h4", {}, `${isRoot ? t.direct : t.carries} (${node.relays})`), h("div", { class: "row" }, ...children.filter((child) => !child.channel).map((child) => {
         const button = pill(child);
         button.prepend(bars(child.quality));
         button.setAttribute("aria-label", `${child.name}, ${this._qualityText(child)}`);
@@ -1547,7 +1603,7 @@ class ZigbeeTopologyCard extends HTMLElement {
       const below = new Set();
       const collect = (id) => model.nodes.get(id).children.forEach((child) => { below.add(child); collect(child); });
       collect(node.id);
-      const relay = node.room && [...model.nodes.values()].find((item) => item !== node && item !== parent && item !== model.root && item.depth && !below.has(item.id) && item.room === node.room && item.quality === "good" && !item.offline && (item.children.length || RELAY_MODEL.test(String(item.device?.model || "").toUpperCase())));
+      const relay = node.room && [...model.nodes.values()].find((item) => item !== node && item !== parent && item !== model.root && item.depth && !below.has(item.id) && item.room === node.room && item.quality === "good" && !item.offline && (item.relays || RELAY_MODEL.test(String(item.device?.model || "").toUpperCase())));
       if (node.room && parent.room === node.room) tips.push(t.tipSameRoom(parent.name));
       if (relay) tips.push(t.tipOtherRelay(relay.name));
       else if (parent.room !== node.room || !node.room) tips.push(t.tipAddPlug(parent.name));

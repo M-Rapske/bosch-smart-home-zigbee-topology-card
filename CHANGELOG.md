@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+- Licht-/Rollladensteuerung II: Die Kanäle stehen jetzt unter ihrem Hauptmodul und nicht mehr unter „Ohne gemeldete Verbindung“
+- Kanäle zählen nicht mehr als unbekannte Geräte
+- Anleitung: Installation über die HACS-Suche steht an erster Stelle
+
+**English:** Light/Shutter Control II channels are now shown under their module instead of “No reported connection”, and no longer count as unknown devices.
+
 ## 1.2.0
 
 - Sprache in der Karte wählbar (`language`), Standard ist die Sprache von Home Assistant

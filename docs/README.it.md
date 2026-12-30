@@ -63,6 +63,7 @@ Non serve altro. Tutte le opzioni:
 - **Stato memorizzato:** l’ultimo percorso noto viene salvato nel tuo utente di Home Assistant.
 - **Stanze:** la vista compare quando i dispositivi hanno una stanza assegnata.
 - **Consigli:** sono ipotesi, Bosch indica solo buono, medio o debole.
+- **Canali:** le uscite di un modulo Light/Shutter Control II non hanno una radio propria. La scheda le mostra sotto il loro modulo.
 - **“Sconosciuto” non significa guasto:** i dispositivi a batteria spesso dormono.
 - **Solo Zigbee:** i vecchi dispositivi a 868 MHz non compaiono.
 - **Privacy:** a ogni caricamento l’integrazione salva una copia in `/local/bosch_shc/`. Questi file sono accessibili senza login, compresi i nomi dei dispositivi.
