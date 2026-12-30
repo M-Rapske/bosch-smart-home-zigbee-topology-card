@@ -19,7 +19,7 @@ const ICONS = Object.freeze({
   refresh: "M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z",
 });
 
-const VERSION = "1.2.1";
+const VERSION = "1.2.2";
 const CARD_TYPE = "bosch-smart-home-zigbee-topology-card";
 const DOMAIN = "bosch_shc";
 const QUALITIES = ["good", "medium", "bad", "none"];
@@ -654,6 +654,13 @@ const TEXT = {
 /** Names for the language option, each in its own language. */
 const LANGUAGES = { de: "Deutsch", en: "English", fr: "Français", nl: "Nederlands", it: "Italiano", es: "Español", pl: "Polski", pt: "Português" };
 const textFor = (language) => TEXT[String(language || "de").toLowerCase().slice(0, 2)] || TEXT.en;
+/** "de_DE" becomes "de-DE"; anything the browser would reject falls back to the plain language, or English. */
+function validLocale(value) {
+  const tag = String(value || "en").trim().replace(/_/g, "-");
+  try { return Intl.getCanonicalLocales(tag)[0]; } catch { /* not a valid language tag */ }
+  const short = tag.slice(0, 2).toLowerCase();
+  return LANGUAGES[short] ? short : "en";
+}
 const pageLanguage = () => document.querySelector("home-assistant")?.hass?.language || document.documentElement.lang || navigator.language;
 
 /** Small DOM helper. Text is always set as text, never as HTML. */
@@ -1084,7 +1091,7 @@ class ZigbeeTopologyCard extends HTMLElement {
   /** The configured language wins, otherwise the card follows Home Assistant. */
   get _language() {
     const chosen = this._config?.language;
-    return chosen && chosen !== "auto" ? String(chosen) : this._hass?.locale?.language || this._hass?.language || pageLanguage();
+    return validLocale(chosen && chosen !== "auto" ? chosen : this._hass?.locale?.language || this._hass?.language || pageLanguage());
   }
 
   setConfig(config) {

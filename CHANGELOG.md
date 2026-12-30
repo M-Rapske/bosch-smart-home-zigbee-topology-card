@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- Behoben: Eine ungültige Angabe bei `language` (zum Beispiel `de_DE`) ließ die Karte bei „Netz wird geladen …“ stehen. `de_DE` wird jetzt als Deutsch erkannt, Unbekanntes fällt auf Englisch zurück
+
+**English:** Fixed: an invalid `language` value (for example `de_DE`) left the card stuck at “Loading network …”. `de_DE` is now read as German, unknown values fall back to English.
+
 ## 1.2.1
 
 - Licht-/Rollladensteuerung II: Die Kanäle stehen jetzt unter ihrem Hauptmodul und nicht mehr unter „Ohne gemeldete Verbindung“
