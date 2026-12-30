@@ -1,12 +1,24 @@
 # Bosch Smart Home ZigBee Topology Card
 
-[Deutsch](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card#deutsch) · [English](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card#english) · [Français](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/docs/README.fr.md) · [Nederlands](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/docs/README.nl.md) · [Italiano](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/docs/README.it.md) · [Español](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/docs/README.es.md) · **Polski** · [Português](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/docs/README.pt.md)
+[Deutsch](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/README.de.md) · [English](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/README.md) · [Français](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/docs/README.fr.md) · [Nederlands](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/docs/README.nl.md) · [Italiano](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/docs/README.it.md) · [Español](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/docs/README.es.md) · **Polski** · [Português](https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card/blob/main/docs/README.pt.md)
 
-![Bosch Smart Home ZigBee Topology Card](../images/screenshot.png)
+![Bosch Smart Home ZigBee Topology Card](../images/en/routes.png)
 
 Pokazuje dla **Bosch Smart Home**, które urządzenie łączy się przez które i jak dobry jest sygnał. Karta powstała dla integracji **[Bosch Smart Home Controller (boschshc-hass)](https://github.com/tschamm/boschshc-hass)** autorstwa tschamm i mosandlt. Nie jest przeznaczona dla Zigbee2MQTT ani ZHA.
 
 > Nieoficjalny projekt społeczności, niepowiązany z firmą Bosch i przez nią niewspierany.
+
+## Instalacja przez HACS
+
+[![HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M-Rapske&repository=bosch-smart-home-zigbee-topology-card&category=plugin)
+
+1. Otwórz **HACS** i wyszukaj **Bosch Smart Home ZigBee Topology Card**.
+2. Otwórz wpis i wybierz **Pobierz**.
+3. Odśwież stronę.
+
+Nie ma jeszcze karty w wynikach? Odśwież dane HACS lub dodaj `https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card` w **HACS → ⋮ → Niestandardowe repozytoria** z typem **Dashboard**.
+
+Ręcznie: skopiuj `bosch-smart-home-zigbee-topology-card.js` do `/config/www/` i dodaj `/local/bosch-smart-home-zigbee-topology-card.js` jako **moduł JavaScript** w zasobach dashboardu.
 
 ## Funkcje
 
@@ -24,16 +36,6 @@ Pokazuje dla **Bosch Smart Home**, które urządzenie łączy się przez które 
 
 - Home Assistant 2023.7 lub nowszy
 - [boschshc-hass](https://github.com/tschamm/boschshc-hass) 0.10.15 lub nowsza. Integracja Bosch wbudowana w Home Assistant nie wystarczy.
-
-## Instalacja przez HACS
-
-[![HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M-Rapske&repository=bosch-smart-home-zigbee-topology-card&category=plugin)
-
-1. Otwórz **HACS → ⋮ → Niestandardowe repozytoria**.
-2. Dodaj `https://github.com/M-Rapske/bosch-smart-home-zigbee-topology-card` z typem **Dashboard**.
-3. Pobierz kartę i odśwież stronę.
-
-Ręcznie: skopiuj `bosch-smart-home-zigbee-topology-card.js` do `/config/www/` i dodaj `/local/bosch-smart-home-zigbee-topology-card.js` jako **moduł JavaScript** w zasobach dashboardu.
 
 ## Konfiguracja
 
